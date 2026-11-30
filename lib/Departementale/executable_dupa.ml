@@ -463,7 +463,7 @@ let rec helper_for_qa_session total_number_of_questions user_was_always_correct_
           Ansi_terminal.remove_last_lines (total_number_of_questions+4);
           user_was_always_correct_so_far
   | (question_idx, dep_opt) :: rest ->
-      let input_from_user = Ansi_terminal.ask ~question:("Naighbor " ^ (string_of_int question_idx) ^ " : ") in
+      let input_from_user = Ansi_terminal.ask ~question:("Neighbor " ^ (string_of_int question_idx) ^ " : ") in
       let (expected,full_answer) = (match dep_opt with None->("","_(none)") |Some dep ->(Departement.name dep,Departement.to_string dep)) in 
       let user_was_correct = (expand_abbreviations(Cull_string.trim_spaces input_from_user) = expected) in 
       let feedback =(
@@ -484,8 +484,7 @@ let qa_session (w,dep) =
   ) temp1 in 
   let mstatus = Mastering_manager.get w.mastering_data dep 
   and pstatus = Plan_for_the_future.write_status w.plan dep in   
-  print_endline ("Current timer : " ^ (string_of_int w.timer));
-  print_endline ("Current departement : " ^ (Departement.to_string dep) ^ " [ " ^ pstatus ^ ", " ^ (Mastering_status.to_string mstatus) ^ " ]");
+  print_endline ((string_of_int w.timer) ^ " - " ^ "Current departement : " ^ (Departement.to_string dep) ^ " [ " ^ pstatus ^ ", " ^ (Mastering_status.to_string mstatus) ^ " ]");
   helper_for_qa_session  (List.length temp2) true (Int_range.index_everything (temp2@[None])) ;;
 
 module World = struct 
@@ -533,12 +532,11 @@ let ng_nml = (Dfa_root.connectable_to_subpath Fw_big_constant.This_World.root) ^
 (Dfa_subdirectory.connectable_to_subpath Fw_constant.nongithubbed_nonml_files_subdir) ;; 
 
 let ap_for_persistent_storage = Absolute_path.create_file_if_absent (ng_nml^"departements_q_and_a.txt") ;;
-let ap2_for_persistent_storage = Absolute_path.create_file_if_absent (ng_nml^"departements_q_and_a2.txt") ;;
+(* let ap2_for_persistent_storage = Absolute_path.create_file_if_absent (ng_nml^"departements_q_and_a2.txt") ;; *)
 
 let read () = 
   let text = Io.read_whole_file ap_for_persistent_storage in 
   let answer = Crobj.of_concrete_object(Crobj_parsing.parse(text)) in 
-  let _ = Io.append_string_to_file ("Just read timer with value "^(string_of_int answer.timer)^"\n") ap2_for_persistent_storage  in 
   answer ;;
 
 (* let read () = Crobj.of_concrete_object(Crobj_parsing.parse(Io.read_whole_file ap_for_persistent_storage)) ;; *)
@@ -556,7 +554,6 @@ let main_ref = ref (try read() with _->default_starter) ;;
 
 let write () = 
   let text = Crobj_parsing.unparse(Crobj.to_concrete_object (!main_ref)) in 
-  let _ = Io.append_string_to_file ("Just wrote timer with value "^(string_of_int (!main_ref).timer)^"\n") ap2_for_persistent_storage  in 
   Io.overwrite_with ap_for_persistent_storage text;;
 
 let react_to_visit w visit =
@@ -583,9 +580,7 @@ let update w =
 let update_main_ref () =
     let (new_w,_) = update (!main_ref) in 
     main_ref:=new_w;
-    print_endline "Before writing ...";
-    write();
-    print_endline "After writing ...";   ;; 
+    write();; 
 
 let reset () = (main_ref:=default_starter;write()) ;;
 

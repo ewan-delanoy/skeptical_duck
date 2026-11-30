@@ -13,3 +13,4 @@ type variable_definition =
    |Dot of float * variable_name ;;
 
 type unnamed_point = UP of (variable_name * variable_name) * (float * float) ;;
+type unnamed_arc = UA of (string * string * string) * (float * float *float) ;; 
