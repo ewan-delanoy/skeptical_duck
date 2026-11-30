@@ -276,9 +276,9 @@ let message  = function
    |Effective_rare_visit_made(k) -> "has just been visited successfully in isolation. "^(more_rare_visits k)^" to go before mastery."
    |Full_mastery_reached -> "is now fully mastered. Congratulations !";; 
 
-let tell (dep,v_result) = print_endline((Departement.to_string dep) ^ " " ^ (message v_result)) ;;
+let line_for_one (dep,v_result) = (Departement.to_string dep) ^ " " ^ (message v_result) ;;
 
-let tell_several l = List.iter tell l ;;
+let lines_for_several l = Image.image line_for_one l ;;
   
 end ;;  
 
@@ -454,16 +454,22 @@ let expand_abbreviations text =
     None -> text 
     |Some expanded -> expanded ;;   
 
+(*
+The "3" below are as follows : 
+   number 1 is for the recent news
+   number 2 is for the drawing around the current region
+   number 3 is for the question & answer session
+*)
 
+let main_front_end = Line_based_front_end.make 3 ;;
 
-let rec helper_for_qa_session total_number_of_questions user_was_always_correct_so_far questions =
+let rec helper_for_qa_session user_was_always_correct_so_far questions =
   match questions with
-  | [] -> let _ = print_endline " Question finished. Press ENTER to go to next question." in 
-          let _ = read_line () in
-          Ansi_terminal.remove_last_lines (total_number_of_questions+4);
+  | [] -> let _ = Line_based_front_end.ask main_front_end ~question:"\n Question finished. Press ENTER to go to next question." in 
+          let _ = Line_based_front_end.empty_all main_front_end in 
           user_was_always_correct_so_far
   | (question_idx, dep_opt) :: rest ->
-      let input_from_user = Ansi_terminal.ask ~question:("Neighbor " ^ (string_of_int question_idx) ^ " : ") in
+      let input_from_user = Line_based_front_end.ask main_front_end ~question:("\n Neighbor " ^ (string_of_int question_idx) ^ " : ") in
       let (expected,full_answer) = (match dep_opt with None->("","_(none)") |Some dep ->(Departement.name dep,Departement.to_string dep)) in 
       let user_was_correct = (expand_abbreviations(Cull_string.trim_spaces input_from_user) = expected) in 
       let feedback =(
@@ -472,8 +478,8 @@ let rec helper_for_qa_session total_number_of_questions user_was_always_correct_
             then " Correct (the answer is : none)."
             else  "Correct : "^full_answer) 
       else "Wrong, the correct answer is: " ^ expected ^ " ") in   
-      print_endline (feedback);
-      helper_for_qa_session total_number_of_questions (user_was_always_correct_so_far && user_was_correct) rest  ;; 
+      Line_based_front_end.print_string main_front_end ~update_display:true ("\n"^feedback);
+      helper_for_qa_session (user_was_always_correct_so_far && user_was_correct) rest  ;; 
 
 let qa_session (w,dep) =
   let (Dep(dep_nbr,_dep_name)) = dep in   
@@ -484,8 +490,10 @@ let qa_session (w,dep) =
   ) temp1 in 
   let mstatus = Mastering_manager.get w.mastering_data dep 
   and pstatus = Plan_for_the_future.write_status w.plan dep in   
-  print_endline ((string_of_int w.timer) ^ " - " ^ "Current departement : " ^ (Departement.to_string dep) ^ " [ " ^ pstatus ^ ", " ^ (Mastering_status.to_string mstatus) ^ " ]");
-  helper_for_qa_session  (List.length temp2) true (Int_range.index_everything (temp2@[None])) ;;
+  let announcement = (string_of_int w.timer) ^ " - " ^ "Current departement : " ^ (Departement.to_string dep) ^ 
+  " [ " ^ pstatus ^ ", " ^ (Mastering_status.to_string mstatus) ^ " ]" in 
+  let _ = Line_based_front_end.set_content_at_paragraph main_front_end ~update_display:true 1 [announcement] in 
+  helper_for_qa_session  true (Int_range.index_everything (temp2@[None])) ;;
 
 module World = struct 
 
@@ -562,8 +570,8 @@ let react_to_visit w visit =
    let (new_plan,news2) = Plan_for_the_future.react_to_visit w.plan visit in 
    let recent_news = news1 @ news2 in
    let retained_news = News_archive.react_to_recent_news w.news_archive recent_news in  
-   let _ = Ansi_terminal.remove_last_lines (List.length w.news_archive) in 
-   let _ = Visit.tell_several (retained_news) in 
+   let lines_for_retained_news = Visit.lines_for_several retained_news in 
+   let _ = Line_based_front_end.add_lines_to_paragraph main_front_end ~update_display:true 1 lines_for_retained_news in 
    ({
     mastering_data =  Mama new_mastering_data;
     plan = new_plan ; 

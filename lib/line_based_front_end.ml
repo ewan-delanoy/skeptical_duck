@@ -8,13 +8,14 @@
 module type INTERFACE = sig 
 
 type t 
-       
+val add_lines_to_paragraph :
+          t ref -> update_display:bool -> int -> string list -> unit       
+val ask : t ref -> question:string -> string
+val empty_all : t ref -> unit
 val make : int -> t ref
+val print_string : t ref -> update_display:bool -> string -> unit
 val set_content_at_paragraph :
           t ref -> update_display:bool -> int -> string list -> unit
-val ask : t ref -> question:string -> string
-
-
 end ;;    
 
 
@@ -51,24 +52,33 @@ let set_content_at_paragraph old_fe ~update_display k new_content =
     let _ =(if update_display then update_the_display new_fe) in 
     new_fe ;; 
 
+let print_stringg old_fe ~update_display span = 
+    let n = List.length old_fe.paragraphs in 
+    let old_last_par = List.nth old_fe.paragraphs (n-1) in 
+    let new_last_par = (
+        match List.rev old_last_par with 
+        [] -> [span] 
+        |last_line :: lines_other_than_the_last -> 
+        let new_last_line = last_line ^ span in 
+        List.rev_append lines_other_than_the_last [new_last_line]
+    ) in 
+    set_content_at_paragraph old_fe ~update_display n new_last_par ;;
+
 let ask old_fe ~question = 
     let _=(print_string question) in 
     let input_from_user = read_line () in
     let column = (String.length question)+(String.length input_from_user)+1 in
     let _ =Printf.printf "\027[1A\027[%dG " column in 
-    let n = List.length old_fe.paragraphs in 
-    let old_last_par = List.nth old_fe.paragraphs (n-1) in 
-    let (last_line,lines_other_than_the_last) = List_again.head_with_tail (List.rev old_last_par) in 
-    let new_last_line = last_line ^ input_from_user in 
-    let new_last_par = List.rev_append lines_other_than_the_last [new_last_line] in 
-    let new_fe = set_content_at_paragraph_without_updating_display old_fe n new_last_par in 
-    (input_from_user,new_fe) ;; 
+    (input_from_user,print_stringg old_fe ~update_display:false input_from_user) ;; 
+
+
+     
 
 end ;;
 
-let make n = ref (Functional.make n) ;;
-
-let set_content_at_paragraph fe_ref ~update_display k new_content =
+let add_lines_to_paragraph fe_ref ~update_display k lines =
+    let old_content = List.nth (!fe_ref).paragraphs (k-1) in 
+    let new_content = old_content @ lines in 
     let new_fe = Functional.set_content_at_paragraph (!fe_ref) ~update_display k new_content in 
     fe_ref:=new_fe;; 
 
@@ -76,6 +86,22 @@ let ask fe_ref ~question =
     let (input_from_user,new_fe) = Functional.ask (!fe_ref) ~question in 
     let _ = (fe_ref:=new_fe) in 
     input_from_user ;;
+
+let empty_all fe_ref = 
+     let n = List.length (!fe_ref).paragraphs in 
+     fe_ref:=Functional.make n ;; 
+
+let make n = ref (Functional.make n) ;;
+
+let print_string fe_ref ~update_display span = 
+    let new_fe =Functional.print_stringg (!fe_ref) ~update_display span in 
+    fe_ref:=new_fe;;
+
+let set_content_at_paragraph fe_ref ~update_display k new_content =
+    let new_fe = Functional.set_content_at_paragraph (!fe_ref) ~update_display k new_content in 
+    fe_ref:=new_fe;; 
+
+
 
 end ;;    
 
