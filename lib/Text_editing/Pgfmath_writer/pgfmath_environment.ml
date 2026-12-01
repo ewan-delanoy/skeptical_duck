@@ -18,6 +18,7 @@ val constructor :
       (variable_name * variable_definition) list ->
       (string*(variable_name * variable_name)) list  ->
       (string*(string*string*string)) list  ->
+      (string*string*(string list)) list  ->  
       t
 
 val write : t -> unit       
@@ -143,6 +144,7 @@ type t = {
    values :  (variable_name * (variable_definition * float)) list ;
    points : (string * unnamed_point) list ;
    arcs : (string * unnamed_arc) list ; 
+   paths : (string * unnamed_path) list ; 
 }  ;; 
 
 let empty_one lname rcvr= {
@@ -151,6 +153,7 @@ let empty_one lname rcvr= {
     values = [] ;
     points = [] ;
     arcs = [] ; 
+    paths = [] ; 
 } ;; 
 
 let get_value env vn = 
@@ -206,16 +209,16 @@ let add_point env (point_name,(vn1,vn2)) =
     let (fl1,fl2) = get_two_values env vn1 vn2 in 
      {
         env with 
-        points = (point_name,UP((vn1,vn2),(fl1,fl2))):: env.points ;
+        points = (point_name,UPo((vn1,vn2),(fl1,fl2))):: env.points ;
     };;
 
 let add_points env points = List.fold_left add_point env points ;;
 
 let add_arc env (arc_name,pt_names) = 
     let (pt_name1,pt_name2,pt_name3) = pt_names in 
-    let (UP(_,(xa,ya))) = get_point env pt_name1 
-    and (UP(_,(xb,yb))) = get_point env pt_name2  
-    and (UP(_,(xc,yc))) = get_point env pt_name3  in 
+    let (UPo(_,(xa,ya))) = get_point env pt_name1 
+    and (UPo(_,(xb,yb))) = get_point env pt_name2  
+    and (UPo(_,(xc,yc))) = get_point env pt_name3  in 
     let arc_data = Angle_related.data_for_circle_arc (xa,ya,xb,yb,xc,yc) in 
      {
         env with 
@@ -224,10 +227,29 @@ let add_arc env (arc_name,pt_names) =
 
 let add_arcs env arcs = List.fold_left add_arc env arcs ;;
 
-let constructor lname rcvr value_defns points arcs = 
+exception Parse_path_move_exn of string ;;
+
+let parse_path_move typed_path_name=
+    let (specified_type,bare_name) = String.cut_first 3 typed_path_name in 
+    if specified_type = "(p)" then To_point(bare_name) else 
+    if specified_type = "(a)" then Along_arc(bare_name) else  
+    raise(Parse_path_move_exn typed_path_name) ;;       
+        
+
+let add_path env (path_description,starter,path_contents) =
+    let path_moves = Image.image parse_path_move path_contents in 
+     {
+        env with 
+        paths = (path_description,{starting_point = starter; moves=path_moves;}):: env.paths ;
+    };;
+
+let add_paths env paths = List.fold_left add_path env paths ;;
+
+let constructor lname rcvr value_defns points arcs paths = 
     let env1 = add_value_definitions (empty_one lname rcvr) value_defns in 
     let env2 = add_points env1 points in 
-    add_arcs env2 arcs;;
+    let env3=  add_arcs env2 arcs in 
+    add_paths env3 paths;;
 
 let has_a_digit (VN vn) = String.exists(fun c->let i=int_of_char c in (48<=i)&&(i<=57)) vn ;;     
 
@@ -257,7 +279,7 @@ let write_value_definition (vn,(vdefn,new_val)) =
 let write_value_definitions l =
     String.concat "\n" (List.rev_map write_value_definition l) ;; 
 
-let write_point (point_name,UP((vn1,vn2),(fl1,fl2))) = 
+let write_point (point_name,UPo((vn1,vn2),(fl1,fl2))) = 
     "\\coordinate ("^point_name^") at ("
     ^(write_variable_name vn1)^","
     ^(write_variable_name vn2)^"); % ("
@@ -281,9 +303,22 @@ let write_arc (arc_name,UA((pt_name1,_,_),(start_angle,end_angle,radius))) =
 
 let write_arcs l =
     String.concat "\n" (List.rev_map write_arc l) ;; 
+  
+let write_move = function 
+   To_point(pt_name) -> "-- ("^pt_name^")"
+   |Along_arc(arc_name) -> "\\"^arc_name  ;;
     
+let write_path (path_description,path) = 
+    "% "^path_description^"\n"
+    ^"\\filldraw ("^path.starting_point^") "
+    ^(String.concat " " (Image.image write_move path.moves))^" ;" ;;
+
+let write_paths l =
+    String.concat "\n" (List.rev_map write_path l) ;; 
+    
+
 let write_environment env = String.concat "\n\n\n"
-    ["";(write_value_definitions env.values);(write_points env.points);(write_arcs env.arcs);""]    ;;
+    ["";(write_value_definitions env.values);(write_points env.points);(write_arcs env.arcs);(write_paths env.paths);""]    ;;
 
 let write env =
     let text = write_environment env 

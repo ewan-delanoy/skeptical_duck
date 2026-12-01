@@ -72,40 +72,53 @@ let ask old_fe ~question =
     (input_from_user,print_stringg old_fe ~update_display:false input_from_user) ;; 
 
 
-     
+
 
 end ;;
+
+let ref_for_successive_values = ref [] ;;
+
+let add_value fe_ref explanation new_val = 
+     ref_for_successive_values := (!ref_for_successive_values) @ [(!fe_ref,explanation,new_val)];
+     fe_ref:=new_val ;;
 
 let add_lines_to_paragraph fe_ref ~update_display k lines =
     let old_content = List.nth (!fe_ref).paragraphs (k-1) in 
     let new_content = old_content @ lines in 
     let new_fe = Functional.set_content_at_paragraph (!fe_ref) ~update_display k new_content in 
-    fe_ref:=new_fe;; 
+    let explanation = "add_l_to_p "^(string_of_int k)^" "^(String.concat "\n" lines) in 
+    add_value fe_ref explanation new_fe;; 
 
 let ask fe_ref ~question = 
     let (input_from_user,new_fe) = Functional.ask (!fe_ref) ~question in 
-    let _ = (fe_ref:=new_fe) in 
+    let explanation = "ask "^question in
+    let _ = add_value fe_ref explanation new_fe in 
     input_from_user ;;
 
 let empty_all fe_ref = 
-     let n = List.length (!fe_ref).paragraphs in 
-     fe_ref:=Functional.make n ;; 
+    let n = List.length (!fe_ref).paragraphs in 
+    let explanation = "empty_all" in
+    add_value fe_ref explanation (Functional.make n) ;;
 
 let make n = ref (Functional.make n) ;;
 
 let print_string fe_ref ~update_display span = 
     let new_fe =Functional.print_stringg (!fe_ref) ~update_display span in 
-    fe_ref:=new_fe;;
+    let explanation = "print_string "^span in
+    add_value fe_ref explanation new_fe;;
 
 let set_content_at_paragraph fe_ref ~update_display k new_content =
     let new_fe = Functional.set_content_at_paragraph (!fe_ref) ~update_display k new_content in 
-    fe_ref:=new_fe;; 
+    let explanation = "set content at paragraph "^(string_of_int k)^" "^(String.concat "\n" new_content) in
+    add_value fe_ref explanation new_fe;;
 
 
 
 end ;;    
 
-module Constrained = (Unconstrained:INTERFACE) ;; 
+(* module Constrained = (Unconstrained:INTERFACE) ;; *)
+
+module Constrained = Unconstrained ;;
 
 end ;;    
 
