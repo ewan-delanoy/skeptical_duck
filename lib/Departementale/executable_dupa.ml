@@ -463,13 +463,15 @@ The "3" below are as follows :
 
 let main_front_end = Line_based_front_end.make 3 ;;
 
-let rec helper_for_qa_session user_was_always_correct_so_far questions =
+let rec helper_for_qa_session dep_nbr user_was_always_correct_so_far questions =
   match questions with
   | [] -> let _ = Line_based_front_end.ask main_front_end ~question:"\n Question finished. Press ENTER to go to next question." in 
           let _ = Line_based_front_end.empty_all main_front_end in 
           user_was_always_correct_so_far
   | (question_idx, dep_opt) :: rest ->
-      let input_from_user = Line_based_front_end.ask main_front_end ~question:("\n Neighbor " ^ (string_of_int question_idx) ^ " : ") in
+      let _ = Line_based_front_end.set_content_at_paragraph main_front_end ~update_display:false 2 (Departements.partial_drawing dep_nbr question_idx) in  
+      let _ = Line_based_front_end.print_line main_front_end ~update_display:true ("Neighbor " ^ (string_of_int question_idx) ^ " : ") in
+      let input_from_user = (flush stdout;read_line ()) in
       let (expected,full_answer) = (match dep_opt with None->("","_(none)") |Some dep ->(Departement.name dep,Departement.to_string dep)) in 
       let user_was_correct = (expand_abbreviations(Cull_string.trim_spaces input_from_user) = expected) in 
       let feedback =(
@@ -478,8 +480,8 @@ let rec helper_for_qa_session user_was_always_correct_so_far questions =
             then " Correct (the answer is : none)."
             else  "Correct : "^full_answer) 
       else "Wrong, the correct answer is: " ^ expected ^ " ") in   
-      Line_based_front_end.print_string main_front_end ~update_display:true ("\n"^feedback);
-      helper_for_qa_session (user_was_always_correct_so_far && user_was_correct) rest  ;; 
+      Line_based_front_end.print_string main_front_end ~update_display:true (input_from_user^" "^feedback);
+      helper_for_qa_session dep_nbr (user_was_always_correct_so_far && user_was_correct) rest  ;; 
 
 let qa_session (w,dep) =
   let (Dep(dep_nbr,_dep_name)) = dep in   
@@ -493,7 +495,7 @@ let qa_session (w,dep) =
   let announcement = (string_of_int w.timer) ^ " - " ^ "Current departement : " ^ (Departement.to_string dep) ^ 
   " [ " ^ pstatus ^ ", " ^ (Mastering_status.to_string mstatus) ^ " ]" in 
   let _ = Line_based_front_end.set_content_at_paragraph main_front_end ~update_display:true 1 [announcement] in 
-  helper_for_qa_session  true (Int_range.index_everything (temp2@[None])) ;;
+  helper_for_qa_session  dep_nbr true (Int_range.index_everything (temp2@[None])) ;;
 
 module World = struct 
 
@@ -540,14 +542,12 @@ let ng_nml = (Dfa_root.connectable_to_subpath Fw_big_constant.This_World.root) ^
 (Dfa_subdirectory.connectable_to_subpath Fw_constant.nongithubbed_nonml_files_subdir) ;; 
 
 let ap_for_persistent_storage = Absolute_path.create_file_if_absent (ng_nml^"departements_q_and_a.txt") ;;
-(* let ap2_for_persistent_storage = Absolute_path.create_file_if_absent (ng_nml^"departements_q_and_a2.txt") ;; *)
 
 let read () = 
   let text = Io.read_whole_file ap_for_persistent_storage in 
   let answer = Crobj.of_concrete_object(Crobj_parsing.parse(text)) in 
   answer ;;
 
-(* let read () = Crobj.of_concrete_object(Crobj_parsing.parse(Io.read_whole_file ap_for_persistent_storage)) ;; *)
 
 
 let default_starter = {
@@ -592,9 +592,46 @@ let update_main_ref () =
 
 let reset () = (main_ref:=default_starter;write()) ;;
 
+
+(*
+let delete_current_slide () =
+  (*
+  print_string "\027[u";   (* Restore cursor position *)
+  print_string "\027[0J"; (* Erase from cursor to end of display *)
+  *)
+
+  print_string "\027[2J\027[H";
+  flush stdout
+;;
+
+let go () =
+  print_string "\r\n\027[s"; (* Start a new line and save cursor *)
+  print_string
+    ("Line 1 of slide 1 : " ^ String.make 150 'a'
+     ^ ". Type ENTER to see next slide : ");
+  flush stdout;
+
+  let _ = read_line () in
+  delete_current_slide ();
+
+  print_string
+    ("Line 1 of slide 2 : " ^ String.make 150 'b'
+     ^ "\r\nLine 2 of slide 2. Type ENTER to see next slide : ");
+  flush stdout;
+
+  let _ = read_line () in
+  delete_current_slide ();
+
+  print_string
+    ("Line 1 of slide 3 : " ^ String.make 150 'c'
+     ^ "\r\nLine 2 of slide 3 : This was the last slide.");
+  flush stdout
+;;
+*)
+
 let go () = 
    let _ = (main_ref := read() ) in 
-   while true do update_main_ref () done ;;
+   while true do update_main_ref () done ;; 
 
 
 

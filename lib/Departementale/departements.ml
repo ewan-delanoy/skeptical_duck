@@ -235,6 +235,8 @@ let rotating_neighbors =
 (208,[207;6;4;5;73;74;201]);
 ] ;;
 
+let partial_drawing _dep_nbr _k = ["Blah blah blah"] ;;
+
 end ;;  
 
 let from_southeast_to_northwest = Private.from_southeast_to_northwest ;;
@@ -242,5 +244,6 @@ let graph = Undirected_graph.make_from_indexation_and_neighbors Private.indexed_
 
 let indexed_names = Private.indexed_names ;;
 
+let partial_drawing = Private.partial_drawing ;;
 let rotating_neighbors = Private.rotating_neighbors ;;
  

@@ -2,6 +2,82 @@ open Skeptical_duck_lib ;;
 open Needed_values ;;
 
 (************************************************************************************************************************
+ Entry 10 :   Code using Unix.tcgetattr
+************************************************************************************************************************)
+module Snip10 = struct 
+   
+module Prompt = struct 
+
+let read_char fd =
+  let buf = Bytes.create 1 in
+  let n = Unix.read fd buf 0 1 in
+  if n = 0 then None else Some (Bytes.get buf 0) ;;
+
+let prompt question =
+  let fd = Unix.stdin in
+
+  (* Save terminal settings *)
+  let old = Unix.tcgetattr fd in
+
+  (* Enable character-by-character input *)
+  let raw = { old with
+    Unix.c_icanon = false;
+    c_echo = false;
+    c_vmin = 1;
+    c_vtime = 0;
+  } in
+
+  Unix.tcsetattr fd Unix.TCSANOW raw;
+
+  let buffer = Buffer.create 32 in
+
+  try
+    print_string question;
+    flush stdout;
+
+    let rec loop () =
+      match read_char fd with
+      | None -> Buffer.contents buffer
+
+      | Some '\n' | Some '\r' ->
+          print_newline ();
+          Buffer.contents buffer
+
+      | Some '\127' | Some '\008' ->
+          (* Backspace *)
+          if Buffer.length buffer > 0 then (
+            Buffer.truncate buffer (Buffer.length buffer - 1);
+            print_string "\b \b";
+            flush stdout
+          );
+          loop ()
+
+      | Some '\003' ->
+          (* Ctrl+C *)
+          raise Sys.Break
+
+      | Some c when c >= ' ' && c <= '~' ->
+          Buffer.add_char buffer c;
+          print_char c;
+          flush stdout;
+          loop ()
+
+      | Some _ ->
+          loop ()
+    in
+
+    let result = loop () in
+    Unix.tcsetattr fd Unix.TCSANOW old;
+    result
+
+  with exn ->
+    Unix.tcsetattr fd Unix.TCSANOW old;
+    raise exn ;;    
+
+end ;;      
+end;;
+
+(************************************************************************************************************************
  Entry 9 : List of abbreviations for departement names
 ************************************************************************************************************************)
 module Snip9 = struct 

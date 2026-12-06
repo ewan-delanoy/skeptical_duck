@@ -76,7 +76,20 @@ let env_for_a = Pgfmath_environment.constructor
       ("A22",(VN"upperBarMinimalX",VN"upperBarY"));
       ("A23",(VN"upperBarMaximalX",VN"upperBarY"));
 
-   ] ;;
+   ] 
+   [
+      
+   ]
+   [
+      ("Left pedestal","A1",["(p)A4";"(p)A5";"(p)A6"]);
+      ("Left wing","A2",["(p)A3";"(p)A9";"(p)A8"]);
+      ("Right pedestal","A10",["(p)A15";"(p)A16";"(p)A17"]);
+      ("Right wing","A13",["(p)A14";"(p)A9";"(p)A8"]);
+      ("Shadow of right wing","A11",["(p)A12";"(p)A18";"(p)A19"]);
+      ("Bar","A20",["(p)A21";"(p)A23";"(p)A22"]);
+   ]
+;;
+
 
 let env_for_b = Pgfmath_environment.constructor 
    "B"
@@ -161,6 +174,14 @@ let env_for_b = Pgfmath_environment.constructor
     (VN"yb30",Sum[VN"yb21"]);
     (VN"xb31",Sum[VN"xb30"]);
     (VN"yb31",Sum[VN"yb22"]); 
+    (VN"xb32",Leaf 4.18);
+    (VN"yb32",Leaf 6.38); 
+    (VN"xb33",Leaf 4.51);
+    (VN"yb33",Leaf 6.53);
+    (VN"xb34",Leaf 4.40);
+    (VN"yb34",Leaf 8.09); 
+    (VN"xb35",Leaf 4.73);
+    (VN"yb35",Leaf 9.09); 
 
    ]
    [
@@ -195,9 +216,31 @@ let env_for_b = Pgfmath_environment.constructor
       ("B29",(VN"xb29",VN"yb29"));
       ("B30",(VN"xb30",VN"yb30"));
       ("B31",(VN"xb31",VN"yb31")); 
+      ("B32",(VN"xb32",VN"yb32"));
+      ("B33",(VN"xb33",VN"yb33")); 
+      ("B34",(VN"xb34",VN"yb34"));
+      ("B35",(VN"xb35",VN"yb35"));
 
-   ] ;;   
-
+   ] 
+   [
+     ("leftArcInLeftUpperLune",("B22","B32","B25"));
+     ("rightArcInLeftUpperLune",("B25","B33","B22"));
+     ("leftArcInRightUpperLune",("B31","B34","B28"));
+     ("rightArcInRightUpperLune",("B29","B35","B31"));
+   ]
+   [
+      ("The hinge","B1",["(p)B2";"(p)B3";"(p)B4";"(p)B6";"(p)B7"]);
+      ("Lower inter-hinge","B2",["(p)B9";"(p)B10";"(p)B11"]);
+      ("Upper inter-hinge","B12",["(p)B13";"(p)B14";"(p)B3"]);
+      ("Middle hinge","B9",["(p)B15";"(p)B16";"(p)B14"]);
+      ("Left upper lune","B22",["(a)leftArcInLeftUpperLune";"(a)rightArcInLeftUpperLune"]);
+      ("Right upper lune","B31",["(a)leftArcInRightUpperLune";"(p)B29";"(a)rightArcInRightUpperLune"]);
+      ("Lower plank","B15",["(p)B17";"(p)B18";"(p)B19"]);
+      ("Middle plank","B20",["(p)B21";"(p)B22";"(p)B23"]);
+      ("Upper plank","B24",["(p)B25";"(p)B26";"(p)B16"]);
+      ("Upper inter-scythe","B27",["(p)B28";"(p)B29";"(p)B26"]);
+      ("Middle inter-scythe","B21",["(p)B30";"(p)B31";"(p)B22"]);
+   ];;   
 
 let env_for_nl = Pgfmath_environment.constructor 
    ""

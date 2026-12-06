@@ -15,7 +15,7 @@ module Private = struct
 
 let config = {
    Local_dircopy_config_t.allowed_number_of_digits = 3;
-   remote_dir = "/media/" ^ (Sys.getenv "USER") ^ "/HEAVY/Other/OC/" ;
+   remote_dir = "/run/media/" ^ (Sys.getenv "USER") ^ "/HEAVY/Other/OC/" ;
    frontier_dir = (Sys.getenv "HOME") ^ "/Downloads/OC/Lennet/"; 
    persisted_file_listing_dir_content = "nonml_files/nongithubbed_nonml_files/videos_with_olavo.txt";
 } ;; 
