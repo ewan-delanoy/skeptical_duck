@@ -256,10 +256,17 @@ let abbreviations =
    ("vdm", "Val-de-Marne"); ("vdo", "Val-d'Oise");
    ("adhp", "Alpes-de-Haute-Provence")] ;;
 
+let abbreviated_name k = 
+  let full_name = List.assoc k indexed_names in 
+   match List_again.assoc_right_opt full_name abbreviations with 
+   Some(aname) -> aname 
+   | _ -> full_name ;;
+
 let partial_drawing _dep_nbr _k = ["Blah blah blah"] ;;
 
 end ;;  
 
+let abbreviated_name = Private.abbreviated_name ;;
 let abbreviations = Private.abbreviations ;;
 let from_southeast_to_northwest = Private.from_southeast_to_northwest ;;
 let graph = Undirected_graph.make_from_indexation_and_neighbors Private.indexed_names Private.rotating_neighbors;;

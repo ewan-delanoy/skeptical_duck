@@ -428,29 +428,8 @@ end ;;
 
 end ;;  
 
-let abbreviations =
-   (* distinguish Haute-Saône from Haute-Savoie *)
-   [("am", "Alpes-Maritimes"); ("br", "Bas-Rhin"); ("bs", "Bro-Spagn");
-   ("cm", "Charente-Maritime"); ("ds", "Deux-Sèvres"); ("ha", "Hautes-Alpes");
-   ("hg", "Haute-Garonne"); ("hl", "Haute-Loire"); ("hm", "Haute-Marne");
-   ("hp", "Hautes-Pyrénées"); ("hr", "Haut-Rhin"); ("hsn", "Haute-Saône");
-   ("hsv", "Haute-Savoie"); ("hv", "Haute-Vienne"); ("la", "Loire-Atlantique");
-   ("ma", "Mor Atlantel"); ("mk", "Mor Kreizdouarel");
-   ("pa", "Pyrénées-Atlantiques"); ("po", "Pyrénées-Orientales");
-   ("sm", "Seine-Maritime"); ("bdr", "Bouches-du-Rhône");
-   ("cda", "Côtes-d'Armor"); ("cdo", "Côte-d'Or"); ("eel", "Eure-et-Loir");
-   ("hds", "Hauts-de-Seine"); ("iel", "Indre-et-Loire");
-   ("iev", "Ile-et-Vilaine"); ("lec", "Loir-et-Cher");
-   ("leg", "Lot-et-Garonne"); ("mel", "Maine-et-Loire");
-   ("mem", "Meurthe-et-Moselle"); ("pdc", "Pas-de-Calais");
-   ("pdd", "Puy-de-Dôme"); ("sel", "Saône-et-Loire");
-   ("sem", "Seine-et-Marne"); ("ssd", "Seine-Saint-Denis");
-   ("tdb", "Territoire de Belfort"); ("teg", "Tarn-et-Garonne");
-   ("vdm", "Val-de-Marne"); ("vdo", "Val-d'Oise");
-   ("adhp", "Alpes-de-Haute-Provence")] ;;
-
 let expand_abbreviations text =
-    match List.assoc_opt text abbreviations with 
+    match List.assoc_opt text Departements.abbreviations with 
     None -> text 
     |Some expanded -> expanded ;;   
 
