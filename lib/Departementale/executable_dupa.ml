@@ -448,7 +448,6 @@ let rec helper_for_qa_session dep_nbr user_was_always_correct_so_far questions =
           let _ = Line_based_front_end.empty_all main_front_end in 
           user_was_always_correct_so_far
   | (question_idx, dep_opt) :: rest ->
-      let _ = Line_based_front_end.set_content_at_paragraph main_front_end ~update_display:false 2 (Departements.partial_drawing dep_nbr question_idx) in  
       let _ = Line_based_front_end.print_line main_front_end ~update_display:true ("Neighbor " ^ (string_of_int question_idx) ^ " : ") in
       let input_from_user = (flush stdout;read_line ()) in
       let (expected,full_answer) = (match dep_opt with None->("","_(none)") |Some dep ->(Departement.name dep,Departement.to_string dep)) in 
@@ -460,6 +459,7 @@ let rec helper_for_qa_session dep_nbr user_was_always_correct_so_far questions =
             else  "Correct : "^full_answer) 
       else "Wrong, the correct answer is: " ^ expected ^ " ") in   
       Line_based_front_end.print_string main_front_end ~update_display:true (input_from_user^" "^feedback);
+      let _ = Line_based_front_end.set_content_at_paragraph main_front_end ~update_display:false 2 (Departements.partial_drawing dep_nbr question_idx) in  
       helper_for_qa_session dep_nbr (user_was_always_correct_so_far && user_was_correct) rest  ;; 
 
 let qa_session (w,dep) =
@@ -478,8 +478,19 @@ let qa_session (w,dep) =
 
 module World = struct 
 
-   
+(*   
 let next_departement w = 
+  let (Mama l)= w.mastering_data in 
+  if w.timer mod 2 = 1
+  then let m = List.length l in 
+       let random_idx = Random.int m in 
+       let (Msti(dep,_)) = List.nth l random_idx in 
+       dep
+  else Plan_for_the_future.next_departement w.plan ;;  
+*)  
+
+let next_departement w = 
+  if w.timer = 0 then let k = 77 in Dep(k,List.assoc k Departements.indexed_names) else 
   let (Mama l)= w.mastering_data in 
   if w.timer mod 2 = 1
   then let m = List.length l in 
@@ -608,10 +619,15 @@ let go () =
 ;;
 *)
 
+(*
 let go () = 
    let _ = (main_ref := read() ) in 
    while true do update_main_ref () done ;; 
+*)   
 
+let go () = 
+   let _ = (main_ref := default_starter ) in 
+   while true do update_main_ref () done ;;    
 
 
 end ;;  

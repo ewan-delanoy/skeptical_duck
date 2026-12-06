@@ -19,6 +19,7 @@ let from_southeast_to_northwest = [
    64;40;33;17;79;49;53;50;
    35;44;85;
    56;22;29;
+   16; 20; 51; 77
 ] ;; 
 
 let indexed_names = 
@@ -197,9 +198,9 @@ let rotating_neighbors =
 (65,[31;32;64;206]);
 (66,[207;11;9;206]);
 (67,[202;57;54;88;68]);
-(68,[202;67;88;70;90;201]);
+(68,[202;67;88;90;201]);
 (69,[1;71;42;38]);
-(70,[90;68;88;52;21;39;25]);
+(70,[90;88;52;21;39;25]);
 (71,[39;21;58;3;42;69;1]);
 (72,[28;61;53;49;37;41]);
 (73,[208;74;1;38;5]);
@@ -262,7 +263,60 @@ let abbreviated_name k =
    Some(aname) -> aname 
    | _ -> full_name ;;
 
-let partial_drawing _dep_nbr _k = ["Blah blah blah"] ;;
+let data_for_rotated_drawing = [
+  (27,[("                     ", [("ma", 7); ("sm", 12); ("Oise", 18)]);
+   ("                     ", [("Calvados", 1); ("vdo", 18)]);
+   ("               ", [("Eure", 12)]);
+   ("                          ", [("Orne", 5); ("eel", 13); ("Yvelines", 19)]);
+   ("", [])]
+   );
+   (28,
+ [("                 ", [("Eure", 3); ("Yvelines", 10)]);
+  ("                   ", [("Orne", 1); ("eel", 8); ("Essonne", 13)]);
+  ("                  ", [("Sarthe", 1); ("lec", 8); ("Loiret", 13)])]);
+   (45,
+ [("               ", [("eel", 1); ("Essonne", 5); ("sem", 13)]);
+  ("                 ", [("lec", 1); ("Loiret", 5); ("Yonne", 13)]);
+  ("          è    ", [("Cher", 3); ("Ni", 9); ("vre", 13)])]);
+
+
+     (49,
+   [("                    ", [("iev", 1); ("Mayenne", 7); ("Sarthe", 15)]);
+    ("                 ", [("la", 1); ("mel", 8); ("iel", 15)]);
+    ("    é               ",
+     [("Vend", 1); ("e", 7); ("ds", 9); ("Vienne", 16)])]);
+
+
+
+   (77,[
+   ("                   ", [("Oise", 6); ("Aisne", 13)]);
+   ("       ", [("vdo", 5)]);
+   ("                      ", [("ssd", 5); ("Marne", 18)]);
+   ("             ", [("sem", 11)]); ("                 ", [("vdm", 5)]);
+   ("                      ", [("Essonne", 1); ("Aube", 19)]);
+   ("                 ", [("Loiret", 5); ("Yonne", 13)])
+   ]); 
+] ;;
+
+let get_data_for_rotated_drawing k =
+   match List.assoc_opt k data_for_rotated_drawing with 
+   None -> []
+   |Some data -> data ;;
+
+let stars = String.make 100 '*' ;;
+
+let partial_drawing dep_nbr k = 
+    let neighbors_numbers = List.assoc dep_nbr rotating_neighbors in 
+    let neighbors = Image.image abbreviated_name neighbors_numbers in 
+    let tester = (fun (nei_name,_idx)->
+       (List_again.index_of_in nei_name neighbors)<=k  
+    ) in 
+    let original_data = get_data_for_rotated_drawing dep_nbr  in 
+    let adapted_data = Image.image (fun (line,all_modifiers)->
+        let kept_modifiers = List.filter tester all_modifiers in 
+        Strung.put_words_on_line line kept_modifiers 
+    ) original_data in 
+    stars :: (adapted_data @ [stars]) ;;
 
 end ;;  
 

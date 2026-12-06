@@ -85,8 +85,12 @@ let implode l=
 
 let char_is_lowercase_letter c = let i = int_of_char c in (97<=i) && (i<=122) ;; 
 let char_is_uppercase_letter c = let i = int_of_char c in (65<=i) && (i<=90) ;; 
+let char_appears_in_accents c = let i = int_of_char c in List.mem i [168;169;180;195] ;; 
 
-let char_is_letter c= (char_is_lowercase_letter c) || (char_is_uppercase_letter c) ;;
+let char_is_letter c= 
+      (char_is_lowercase_letter c) 
+   || (char_is_uppercase_letter c) 
+   || (char_appears_in_accents c);;
 
 
 let extract_words_from_line line = 
