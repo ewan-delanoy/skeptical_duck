@@ -235,10 +235,32 @@ let rotating_neighbors =
 (208,[207;6;4;5;73;74;201]);
 ] ;;
 
+let abbreviations =
+   (* distinguish Haute-Saône from Haute-Savoie *)
+   [("am", "Alpes-Maritimes"); ("br", "Bas-Rhin"); ("bs", "Bro-Spagn");
+   ("cm", "Charente-Maritime"); ("ds", "Deux-Sèvres"); ("ha", "Hautes-Alpes");
+   ("hg", "Haute-Garonne"); ("hl", "Haute-Loire"); ("hm", "Haute-Marne");
+   ("hp", "Hautes-Pyrénées"); ("hr", "Haut-Rhin"); ("hsn", "Haute-Saône");
+   ("hsv", "Haute-Savoie"); ("hv", "Haute-Vienne"); ("la", "Loire-Atlantique");
+   ("ma", "Mor Atlantel"); ("mk", "Mor Kreizdouarel");
+   ("pa", "Pyrénées-Atlantiques"); ("po", "Pyrénées-Orientales");
+   ("sm", "Seine-Maritime"); ("bdr", "Bouches-du-Rhône");
+   ("cda", "Côtes-d'Armor"); ("cdo", "Côte-d'Or"); ("eel", "Eure-et-Loir");
+   ("hds", "Hauts-de-Seine"); ("iel", "Indre-et-Loire");
+   ("iev", "Ile-et-Vilaine"); ("lec", "Loir-et-Cher");
+   ("leg", "Lot-et-Garonne"); ("mel", "Maine-et-Loire");
+   ("mem", "Meurthe-et-Moselle"); ("pdc", "Pas-de-Calais");
+   ("pdd", "Puy-de-Dôme"); ("sel", "Saône-et-Loire");
+   ("sem", "Seine-et-Marne"); ("ssd", "Seine-Saint-Denis");
+   ("tdb", "Territoire de Belfort"); ("teg", "Tarn-et-Garonne");
+   ("vdm", "Val-de-Marne"); ("vdo", "Val-d'Oise");
+   ("adhp", "Alpes-de-Haute-Provence")] ;;
+
 let partial_drawing _dep_nbr _k = ["Blah blah blah"] ;;
 
 end ;;  
 
+let abbreviations = Private.abbreviations ;;
 let from_southeast_to_northwest = Private.from_southeast_to_northwest ;;
 let graph = Undirected_graph.make_from_indexation_and_neighbors Private.indexed_names Private.rotating_neighbors;;
 
