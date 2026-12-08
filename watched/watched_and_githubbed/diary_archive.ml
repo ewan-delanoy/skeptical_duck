@@ -2,6 +2,80 @@ open Skeptical_duck_lib ;;
 open Needed_values ;;
 
 (************************************************************************************************************************
+ Entry 12 :    Old text processing code, to adjust output of translate.google.fr
+************************************************************************************************************************)
+module Snip12 = struct 
+
+  let building_site = home ^ "/Teuliou/html_files/Translations/Building_site/" ;;  
+   
+  let walker_ap = Absolute_path.of_string (building_site ^ "walker_evmist.txt") ;;
+
+  let temporary_fix2_on_text text =
+  let indexed_lines = Lines_in_text.indexed_lines text in 
+  let sharp_lines = List.filter (fun (line_idx,line)->String.starts_with line ~prefix:"###") indexed_lines in  
+  let s = List.length sharp_lines in 
+  if s<>2 then failwith("The number of sharp lines is "^(string_of_int s)^" not 2") else 
+  let indices_for_sharp_lines = Image.image fst sharp_lines in 
+  let i = List.nth indices_for_sharp_lines 0 and j=List.nth indices_for_sharp_lines 1 in  
+  let old_subtext = Lines_in_text.interval text (i+1) (j-1) in 
+  let new_subtext = Replace_inside.replace_several_inside_text ["« ","[i]";" »","[/i]"] old_subtext in 
+  Lines_in_text.modify_interval_inside_text
+  (fun _subtext->new_subtext) text i j  ;;
+
+let temporary_fix2_on_file () = 
+  let old_text = Io.read_whole_file walker_ap in 
+  let new_text = temporary_fix2_on_text old_text in 
+  Io.overwrite_with walker_ap new_text  ;;
+   
+end;;
+
+(************************************************************************************************************************
+ Entry 11 : Basic debugging on Executable_dupa
+************************************************************************************************************************)
+module Snip11 = struct 
+
+open Executable_dupa.Private ;;
+open Executable_dupa.Private.World ;;
+
+let go1 () = 
+   let _ = (main_ref := default_starter ) in 
+   while true do update_main_ref () done ;; 
+
+let go2 () = 
+   let _ = (main_ref := default_starter ) in 
+   update_main_ref () ;;    
+
+(* simply removing main_ref:=new_w;write()  *)
+
+let go3 () = 
+   let _ = (main_ref := default_starter ) in 
+   let _ = update (!main_ref) in  
+   () ;;    
+
+(* expanding the "update" function  *)
+
+let go3 () = 
+   let _ = (main_ref := default_starter ) in 
+   let w = (!main_ref) in  
+   let dep = next_departement w in 
+   let visit_was_successful = qa_session (w,dep) in 
+   let visit = Vi(dep,visit_was_successful) in 
+   let _ = react_to_visit w visit in 
+   () ;;  
+
+(* removing  let visit_was_successful = qa_session (w,dep) in let visit = Vi(dep,visit_was_successful) in  *)
+
+let go4 () = 
+   let _ = (main_ref := default_starter ) in 
+   let w = (!main_ref) in  
+   let dep = next_departement w in 
+   let _ = qa_session (w,dep) in 
+   () ;;  
+
+
+end;;
+
+(************************************************************************************************************************
  Entry 10 :   Code using Unix.tcgetattr
 ************************************************************************************************************************)
 module Snip10 = struct 
