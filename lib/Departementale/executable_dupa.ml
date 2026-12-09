@@ -43,6 +43,7 @@ type world = {
   plan : plan_for_the_future ; 
   timer : int ;
   news_archive : (departement * visit_result) list;
+  cursor_in_pseudorandom_list : int ;
 } ;;
 
 let required_number_of_days_between_rare_visits = 15 ;;
@@ -478,7 +479,7 @@ let qa_session (w,dep) =
 
 module World = struct 
 
-(*   
+  
 let next_departement w = 
   let (Mama l)= w.mastering_data in 
   if w.timer mod 2 = 1
@@ -487,17 +488,8 @@ let next_departement w =
        let (Msti(dep,_)) = List.nth l random_idx in 
        dep
   else Plan_for_the_future.next_departement w.plan ;;  
-*)  
-
-let next_departement w = 
-  if w.timer = 0 then let k = 77 in Dep(k,List.assoc k Departements.indexed_names) else 
-  let (Mama l)= w.mastering_data in 
-  if w.timer mod 2 = 1
-  then let m = List.length l in 
-       let random_idx = Random.int m in 
-       let (Msti(dep,_)) = List.nth l random_idx in 
-       dep
-  else Plan_for_the_future.next_departement w.plan ;;  
+  
+ 
 
 module Crobj = struct 
   let salt = "World." ;;
@@ -505,6 +497,7 @@ module Crobj = struct
   let label_for_plan  = salt ^ "plan" ;;
   let label_for_timer  = salt ^ "timer" ;;
   let label_for_news_archive  = salt ^ "news_archive" ;;
+  let label_for_cursor_in_pseudorandom_list  = salt ^ "cursor_in_pseudorandom_list" ;;
   
   let of_concrete_object ccrt_obj = 
     let g=Concrete_object.get_record ccrt_obj in 
@@ -513,6 +506,7 @@ module Crobj = struct
     plan = Plan_for_the_future.Crobj.of_concrete_object (g label_for_plan) ; 
     timer = Crobj_converter.int_of_concrete_object (g label_for_timer);
     news_archive = News_archive.Crobj.list_of_concrete_object(g label_for_news_archive);
+    cursor_in_pseudorandom_list = Crobj_converter.int_of_concrete_object (g label_for_cursor_in_pseudorandom_list);
    } ;;
   
   let to_concrete_object w = 
@@ -522,6 +516,7 @@ module Crobj = struct
      label_for_plan, Plan_for_the_future.Crobj.to_concrete_object w.plan ;
      label_for_timer, Crobj_converter.int_to_concrete_object ( w.timer ) ;
      label_for_news_archive,News_archive.Crobj.list_to_concrete_object (w.news_archive) ;
+     label_for_cursor_in_pseudorandom_list, Crobj_converter.int_to_concrete_object ( w.cursor_in_pseudorandom_list ) ;
    ] in 
    Concrete_object_t.Record items ;;
   
@@ -545,6 +540,7 @@ let default_starter = {
     plan =  Plan_for_the_future.starter ; 
     timer = 0;
     news_archive=[];
+    cursor_in_pseudorandom_list=1;
    } ;;
 
 let main_ref = ref (try read() with _->default_starter) ;; 
@@ -567,6 +563,7 @@ let react_to_visit w visit =
     plan = new_plan ; 
     timer = w.timer + 1;
     news_archive = retained_news ;
+    cursor_in_pseudorandom_list = w.cursor_in_pseudorandom_list;
    },(recent_news,retained_news) );;
 
 let update w =
@@ -581,49 +578,6 @@ let update_main_ref () =
     write();; 
 
 let reset () = (main_ref:=default_starter;write()) ;;
-
-
-(*
-let delete_current_slide () =
-  (*
-  print_string "\027[u";   (* Restore cursor position *)
-  print_string "\027[0J"; (* Erase from cursor to end of display *)
-  *)
-
-  print_string "\027[2J\027[H";
-  flush stdout
-;;
-
-let go () =
-  print_string "\r\n\027[s"; (* Start a new line and save cursor *)
-  print_string
-    ("Line 1 of slide 1 : " ^ String.make 150 'a'
-     ^ ". Type ENTER to see next slide : ");
-  flush stdout;
-
-  let _ = read_line () in
-  delete_current_slide ();
-
-  print_string
-    ("Line 1 of slide 2 : " ^ String.make 150 'b'
-     ^ "\r\nLine 2 of slide 2. Type ENTER to see next slide : ");
-  flush stdout;
-
-  let _ = read_line () in
-  delete_current_slide ();
-
-  print_string
-    ("Line 1 of slide 3 : " ^ String.make 150 'c'
-     ^ "\r\nLine 2 of slide 3 : This was the last slide.");
-  flush stdout
-;;
-*)
-
-(*
-let go () = 
-   let _ = (main_ref := read() ) in 
-   while true do update_main_ref () done ;; 
-*)   
 
 
 let go () = 

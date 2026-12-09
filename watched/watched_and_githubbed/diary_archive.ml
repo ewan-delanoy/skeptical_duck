@@ -2,6 +2,179 @@ open Skeptical_duck_lib ;;
 open Needed_values ;;
 
 (************************************************************************************************************************
+ Entry 14 : produce rotated drawings and put them into Departements
+************************************************************************************************************************)
+module Snip14 = struct 
+
+
+
+
+let string_of_inner_pair (name,i)=
+"("^(Strung.enclose name)^", "^(string_of_int i)^")";;
+
+let string_of_medium_pair (background,l)=
+ "("^(Strung.enclose background)^", [ "^
+ (String.concat "; " (Image.image string_of_inner_pair  l))^
+ " ])" ;;
+
+let offset1 = String.make 1 ' ';;
+let offset2 = String.make 1 ' ';;
+
+
+
+let string_of_final_pair (i,l)=
+offset1^"("^(string_of_int i)^",[\n"^
+ (String.concat "\n" (Image.image(fun mpair->offset1^offset2^(string_of_medium_pair mpair)^";") l))^"\n"^
+ offset1^"])" ;;
+
+  
+
+let string_of_final_pairs_list l=
+   "[\n\n"^
+   (String.concat "\n\n\n\n" (Image.image (fun fpair->(string_of_final_pair fpair)^";") l))^
+   "]";;
+
+let write_final_pairs_list l markers ap =
+  let text = "\n\n\n" ^ (string_of_final_pairs_list l) ^ "\n\n\n" in 
+  Replace_inside.overwrite_between_markers_inside_file 
+    ~overwriter:text markers ap ;;
+
+let order_on_final_pairs = 
+  ((Total_ordering.product Total_ordering.for_integers Total_ordering.standard): 
+    ( int * (string * (string * int) list) list) Total_ordering_t.t
+  );;
+
+let u1 = Departements.rotating_neighbors ;;
+
+let haddock_order =((fun tr1 tr2 ->
+   let (j1,l1) = tr1 
+   and (j2,l2) = tr2 in 
+   let trial1 = Total_ordering.silex_for_intlists l2 l1 in 
+   if trial1<>Total_ordering_result_t.Equal then trial1 else 
+   Total_ordering.for_integers j1 j2 ) : (int * (int list)) Total_ordering_t.t);; 
+
+let u2 = Ordered.to_list(Ordered.sort haddock_order u1) ;;   
+
+let pre_u3 = List.filter (fun (dep,l)->dep<200) u2 ;;
+
+let unordered_treated_indices = Image.image fst (Departements.Private.data_for_rotated_drawing) ;;
+let already_treated_indices = Ordered.to_list (Ordered.sort Total_ordering.for_integers unordered_treated_indices) ;;
+let check_treated_indices = 
+ List.filter (fun k->
+   List.length(List.filter(fun j->j=k) unordered_treated_indices)>1 
+ )already_treated_indices ;; 
+
+let li1 = Departements.Private.data_for_rotated_drawing ;;
+
+let check_li1 = List.filter_map (fun (k,l)->
+   let temp = List.flatten(Image.image snd l) in  
+   let temp2 = Image.image fst temp in 
+   let temp3 = List.filter (fun x->Departements.number_for_name_opt x=None) temp2 in 
+   if temp3 = [] then None else Some (k,temp3)
+   ) li1 ;;
+
+let li5 = Uple.list_of_pairs (Image.image fst Departements.rotating_neighbors) ;;
+
+let check_li5 = List.filter (
+  fun (x,y)->
+     let vx = List.assoc x Departements.rotating_neighbors 
+     and vy = List.assoc y Departements.rotating_neighbors in 
+     (List.mem x vy)<>(List.mem y vx)
+) li5 ;;
+
+
+let u3 = List.filter (fun (dep,l)->not(List.mem dep already_treated_indices)) pre_u3 ;;
+
+let na k = (List.assoc k Departements.indexed_names,Departements.abbreviated_name k) ;;
+
+let ap1 = Absolute_path.of_string "nonml_files/nongithubbed_nonml_files/drawing.txt" ;; 
+
+let ref_for_index_in_u3 = ref (0) ;;
+let dep_nbr_current_val () = fst(List.nth u3 ((!ref_for_index_in_u3)-1)) ;;
+
+let departements_ap = Absolute_path.of_string "lib/Departementale/departements.ml";;
+
+let walker = ref Departements.Private.data_for_rotated_drawing ;;
+
+
+
+let g () = 
+  let drawing1 = Io.read_whole_file ap1  in 
+  let lines1 = Lines_in_text.lines drawing1 in 
+  let decomposed_lines1 = Image.image Strung.extract_words_from_line lines1 in 
+  let new_element = (dep_nbr_current_val(),decomposed_lines1) in 
+  let new_walker_state = Ordered.to_list(Ordered.sort order_on_final_pairs (new_element::(!walker))) in 
+  let _ = (walker:=new_walker_state) in 
+  let _ = write_final_pairs_list new_walker_state ("(* List for rotated drawing starts here *)","(* List for rotated drawing ends here *)") departements_ap in 
+  new_element ;; 
+
+
+let s () =
+   let new_val = (!ref_for_index_in_u3)+1 in 
+   ref_for_index_in_u3:=new_val ;
+   let (current_dep_nbr,current_neighbors) = List.nth u3 (new_val-1) in 
+   (current_dep_nbr,na current_dep_nbr, Image.image na current_neighbors) ;;
+
+let gs() = let _ = g() in s () ;;
+
+
+
+
+
+
+(*   
+let check1 = 
+  let u4 = Image.image fst u3 in 
+  let unordered = Image.image (fun (k,_)->List_again.index_of_in k u4) (Departements.Private.data_for_rotated_drawing) in 
+  Ordered.to_list(Ordered.sort Total_ordering.for_integers unordered);; 
+
+
+
+
+let ap2 = Absolute_path.of_string "watched/watched_not_githubbed/alligator.ml" ;;
+
+let act() = write_final_pairs_list li1 ("(* aaa *)","(* bbb *)") ap2 ;;
+*)
+end;;
+
+(************************************************************************************************************************
+ Entry 13 : generate code to be included in Pgfmath_example
+************************************************************************************************************************)
+module Snip13 = struct 
+
+let text1 = rf "lib/Text_editing/Pgfmath_writer/pgfmath_example.ml" ;;
+
+let subtext1 = Lines_in_text.interval text1 171 184 ;;
+
+let subtext2 = Lines_in_text.interval text1 191 197 ;;
+
+let atomic k =
+   let sk=string_of_int k in 
+   ["    (VN\"xb"^sk^"\",Leaf   );";
+    "    (VN\"yb"^sk^"\",Leaf   );"
+   ];;
+
+let range i j =
+   "\n\n\n"^
+    (String.concat "\n" (List.flatten(Int_range.scale atomic i j)))
+   ^"\n\n\n";;
+
+let example_range = range 1 39 ;;
+
+
+let atomic k =
+   let sk=string_of_int k in 
+   "      (\"B"^sk^"\",(VN\"xb"^sk^"\",VN\"yb"^sk^"\"));";;
+
+let range i j =
+   "\n\n\n"^
+    (String.concat "\n" (Int_range.scale atomic i j))
+   ^"\n\n\n";;
+
+let example_range = range 1 39 ;;
+end;;
+
+(************************************************************************************************************************
  Entry 12 :    Old text processing code, to adjust output of translate.google.fr
 ************************************************************************************************************************)
 module Snip12 = struct 

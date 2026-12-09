@@ -6,6 +6,8 @@
 
 module Private = struct 
 
+(* Corsica is omitted because it is isolated *)
+
 let from_southeast_to_northwest = [
    6;90;68;67;57;   54;88;70;25;
    
@@ -13,13 +15,13 @@ let from_southeast_to_northwest = [
    13;84;26;38;1;39;52;55;
    8;91;10;21;71;42;69;7;30;
    34;48;43;63;3;58;89;2;59;
-   62;80;60;95;93;92;75;94;78;91;45;18;15;12;81;11;66;9;
+   62;80;60;95;93;92;75;94;78;45;18;15;12;81;11;66;9;
    31;82;46;19;23;36;41;28;27;76;
    14;61;72;37;86;87;24;47;32;65;
    64;40;33;17;79;49;53;50;
    35;44;85;
    56;22;29;
-   16; 20; 51; 77
+   16;  51; 77
 ] ;; 
 
 let indexed_names = 
@@ -127,6 +129,7 @@ let indexed_names =
 (206,"Bro-Spagn");
 (207,"Mor Kreizdouarel");
 (208,"Italia");
+(209,"Andorra");
 ] ;;
 
 let rotating_neighbors = 
@@ -136,10 +139,10 @@ let rotating_neighbors =
 (3,[71;58;18;23;63;42]);
 (4,[6;208;5;26;84;83]);
 (5,[208;73;38;26;4]);
-(6,[4;83;207;208]);
+(6,[208;4;83;207]);
 (7,[26;38;42;43;48;30;84]);
-(8,[2;51;55;204]);
-(9,[11;31;206;66]);
+(8,[204;2;51;55]);
+(9,[11;31;206;209;66]);
 (10,[52;51;77;89;21]);
 (11,[207;34;81;31;9;66]);
 (12,[30;48;15;46;82;81;34]);
@@ -196,7 +199,7 @@ let rotating_neighbors =
 (63,[42;3;23;19;15;43]);
 (64,[65;32;40;205;206]);
 (65,[31;32;64;206]);
-(66,[207;11;9;206]);
+(66,[207;11;9;209;206]);
 (67,[202;57;54;88;68]);
 (68,[202;67;88;90;201]);
 (69,[1;71;42;38]);
@@ -231,9 +234,10 @@ let rotating_neighbors =
 (203,[202;57;54;204]);
 (204,[202;203;54;55;8;2;59;205]);
 (205,[204;59;62;80;76;27;14;50;35;22;29;56;44;85;17;33;40;64;206]);
-(206,[205;64;65;31;9;66;207]);
+(206,[205;64;65;31;9;209;66;207]);
 (207,[206;66;11;34;30;13;83;6;208;20]);
 (208,[207;6;4;5;73;74;201]);
+(209,[66;9;206]);
 ] ;;
 
 let abbreviations =
@@ -312,10 +316,32 @@ let data_for_rotated_drawing =
 
 
 
+ (6,[
+  ("              ", [ ("adhp", 1); ("am", 6); ("Italia", 9) ]);
+  ("          ", [ ("Var", 2); ("mk", 6); ("mk", 9) ]);
+ ]);
+
+
+
  (7,[
   ("                  ", [ ("Loire", 6); ("Is\195\168re", 13) ]);
   ("                       ", [ ("hl", 4); ("Ard\195\168che", 8); ("Dr\195\180me", 18) ]);
   ("                           ", [ ("Loz\195\168re", 1); ("Gard", 10); ("Vaucluse", 19) ]);
+ ]);
+
+
+
+ (8,[
+  ("                       ", [ ("Aisne", 1); ("Ardennes", 7); ("Belgique", 16) ]);
+  ("                     ", [ ("Aisne", 1); ("Marne", 7); ("Meuse", 16) ]);
+ ]);
+
+
+
+ (9,[
+  ("     ", [ ("hg", 1); ("hg", 4) ]);
+  ("               ", [ ("hg", 1); ("Ari\195\168ge", 4); ("Aude", 12) ]);
+  ("           ", [ ("Andorra", 1); ("po", 9) ]);
  ]);
 
 
@@ -342,6 +368,14 @@ let data_for_rotated_drawing =
   ("           ", [ ("Aveyron", 5) ]);
   ("                ", [ ("teg", 1); ("Gard", 13) ]);
   ("                 ", [ ("Tarn", 4); ("H\195\169rault", 9) ]);
+ ]);
+
+
+
+ (13,[
+  ("           ", [ ("Vaucluse", 4) ]);
+  ("            ", [ ("Gard", 1); ("bdr", 6); ("Var", 10) ]);
+  ("       ", [ ("mk", 6) ]);
  ]);
 
 
@@ -407,6 +441,14 @@ let data_for_rotated_drawing =
 
 
 
+ (22,[
+  ("               ", [ ("ma", 14) ]);
+  ("                       ", [ ("Finist\195\168re", 1); ("cda", 15); ("iev", 21) ]);
+  ("                       ", [ ("Finist\195\168re", 1); ("Morbihan", 12); ("iev", 21) ]);
+ ]);
+
+
+
  (23,[
   ("          ", [ ("Indre", 1); ("Cher", 7) ]);
   ("                 ", [ ("hv", 1); ("Creuse", 5); ("Allier", 12) ]);
@@ -426,6 +468,22 @@ let data_for_rotated_drawing =
 
 
 
+ (25,[
+  ("          ", [ ("hsn", 1); ("tdb", 8) ]);
+  ("               ", [ ("Doubs", 4); ("Suisse", 10) ]);
+  ("       ", [ ("Jura", 4) ]);
+ ]);
+
+
+
+ (26,[
+  ("                     ", [ ("Is\195\168re", 9); ("Is\195\168re", 16) ]);
+  ("                   ", [ ("Ard\195\168che", 1); ("Dr\195\180me", 10); ("ha", 18) ]);
+  ("                    ", [ ("Vaucluse", 8); ("adhp", 17) ]);
+ ]);
+
+
+
  (27,[
   ("                     ", [ ("ma", 7); ("sm", 12); ("Oise", 18) ]);
   ("                     ", [ ("Calvados", 1); ("vdo", 18) ]);
@@ -439,6 +497,14 @@ let data_for_rotated_drawing =
   ("                 ", [ ("Eure", 3); ("Yvelines", 10) ]);
   ("                   ", [ ("Orne", 1); ("eel", 8); ("Essonne", 13) ]);
   ("                  ", [ ("Sarthe", 1); ("lec", 8); ("Loiret", 13) ]);
+ ]);
+
+
+
+ (29,[
+  ("                ", [ ("ma", 1); ("cda", 14) ]);
+  ("             ", [ ("Finist\195\168re", 4) ]);
+  ("                     ", [ ("ma", 1); ("Morbihan", 14) ]);
  ]);
 
 
@@ -630,7 +696,7 @@ let data_for_rotated_drawing =
 
  (51,[
   ("              ", [ ("Aisne", 1); ("Ardennes", 7) ]);
-  ("                  ", [ ("Aisen", 1); ("Marne", 8); ("Meuse", 14) ]);
+  ("                  ", [ ("Aisne", 1); ("Marne", 8); ("Meuse", 14) ]);
   ("               ", [ ("sem", 1); ("Aube", 6); ("hm", 12) ]);
  ]);
 
@@ -679,6 +745,14 @@ let data_for_rotated_drawing =
 
 
 
+ (57,[
+  ("                          ", [ ("Luxembourg", 1); ("Deutschland", 16) ]);
+  ("                  ", [ ("mem", 4); ("Moselle", 11) ]);
+  ("                  ", [ ("mem", 11); ("br", 17) ]);
+ ]);
+
+
+
  (58,[
   ("                 ", [ ("Loiret", 1); ("Yonne", 8); ("cdo", 15) ]);
   ("                  ", [ ("Cher", 3); ("Ni\195\168vre", 8); ("cdo", 16) ]);
@@ -712,6 +786,13 @@ let data_for_rotated_drawing =
 
 
 
+ (62,[
+  ("            ", [ ("ma", 1); ("pdc", 4); ("Nord", 8) ]);
+  ("       ", [ ("Somme", 3) ]);
+ ]);
+
+
+
  (63,[
   ("             ", [ ("Allier", 8) ]);
   ("                    ", [ ("Creuse", 1); ("Loire", 16) ]);
@@ -730,6 +811,22 @@ let data_for_rotated_drawing =
 
 
 
+ (65,[
+  ("      ", [ ("Gers", 3) ]);
+  ("        ", [ ("pa", 1); ("hp", 4); ("hg", 7) ]);
+  ("      ", [ ("bs", 4) ]);
+ ]);
+
+
+
+ (66,[
+  ("            ", [ ("Ari\195\168ge", 1); ("Aude", 9) ]);
+  ("          ", [ ("po", 5); ("mk", 9) ]);
+  ("                ", [ ("Andorra", 1); ("bs", 9) ]);
+ ]);
+
+
+
  (67,[
   ("                      ", [ ("Moselle", 1); ("Deutschland", 12) ]);
   ("                       ", [ ("mem", 1); ("br", 9); ("Deutschland", 12) ]);
@@ -742,6 +839,14 @@ let data_for_rotated_drawing =
   ("         ", [ ("br", 8) ]);
   ("                     ", [ ("Vosges", 1); ("hr", 8); ("Deutschland", 11) ]);
   ("              ", [ ("tdb", 5); ("Suisse", 9) ]);
+ ]);
+
+
+
+ (69,[
+  ("             ", [ ("sel", 8) ]);
+  ("                 ", [ ("Loire", 1); ("Rh\195\180ne", 7); ("Ain", 14) ]);
+  ("              ", [ ("Loire", 3); ("Is\195\168re", 9) ]);
  ]);
 
 
@@ -780,6 +885,20 @@ let data_for_rotated_drawing =
   ("                    ", [ ("Is\195\168re", 1); ("Savoie", 8); ("Italia", 15) ]);
   ("                    ", [ ("Is\195\168re", 1); ("ha", 10); ("Italia", 15) ]);
   ("", [  ]);
+ ]);
+
+
+
+ (74,[
+  ("              ", [ ("Ain", 1); ("hsv", 5); ("Suisse", 9) ]);
+  ("        ", [ ("Savoie", 3) ]);
+ ]);
+
+
+
+ (75,[
+  ("             ", [ ("hds", 1); ("Paris", 5); ("ssd", 11) ]);
+  ("           ", [ ("hds", 4); ("vdm", 8) ]);
  ]);
 
 
@@ -904,7 +1023,7 @@ let data_for_rotated_drawing =
 
  (90,[
   ("         ", [ ("Vosges", 1); ("hr", 8) ]);
-  ("          ", [ ("hsm", 1); ("tdb", 5); ("hr", 9) ]);
+  ("          ", [ ("hsn", 1); ("tdb", 5); ("hr", 9) ]);
   ("             ", [ ("Doubs", 2); ("Suisse", 8) ]);
  ]);
 
@@ -986,11 +1105,21 @@ let number_for_name_opt name = List.assoc_opt name table_for_nn ;;
 
 let number_for_name name = Option.get(number_for_name_opt name);;
 
+let get_name k = List.assoc k indexed_names ;; 
+
+let visualize x = 
+  let vx = List.assoc x rotating_neighbors in 
+  (get_name x,Image.image get_name vx) ;;
+
+
 end ;;  
 
 let abbreviated_name = Private.abbreviated_name ;;
 let abbreviations = Private.abbreviations ;;
 let from_southeast_to_northwest = Private.from_southeast_to_northwest ;;
+
+let get_name = Private.get_name ;;
+
 let graph = Undirected_graph.make_from_indexation_and_neighbors Private.indexed_names Private.rotating_neighbors;;
 
 let indexed_names = Private.indexed_names ;;
@@ -1000,3 +1129,4 @@ let number_for_name_opt  = Private.number_for_name_opt ;;
 let partial_drawing = Private.partial_drawing ;;
 let rotating_neighbors = Private.rotating_neighbors ;;
  
+let visualize = Private.visualize ;;
