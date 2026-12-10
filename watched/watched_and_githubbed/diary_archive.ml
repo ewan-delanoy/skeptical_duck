@@ -2,6 +2,91 @@ open Skeptical_duck_lib ;;
 open Needed_values ;;
 
 (************************************************************************************************************************
+ Entry 15 : Create and store a pseudo-random list
+************************************************************************************************************************)
+module Snip15 = struct 
+
+let i_order = Total_ordering.for_integers ;;
+
+let i2_order = Total_ordering.product i_order i_order ;;
+
+let i2_mem = Ordered.mem i2_order ;;
+let i2_insert = Ordered.insert i2_order ;;
+
+type walker = W  of int * (int list) * ((int * int) Ordered.ordered_list) ;;
+let add_opt (W(a1,other_as,adjacent_pairs)) x = 
+  if i2_mem (a1,x) adjacent_pairs 
+  then None 
+  else Some(W(x,a1::other_as,i2_insert (a1,x) adjacent_pairs))  ;;
+
+let rec force_add w =
+  let r =  (Random.int 94)+1 in 
+  match add_opt w r with 
+  Some(new_w) -> new_w 
+  | None -> force_add w ;; 
+
+
+let force_add_on_ref w_ref =
+   let old_w = !w_ref in 
+   let new_w = force_add old_w in 
+   (w_ref:=new_w) ;;
+
+let w_starter = W(1,[],Ordered.Se[]) ;;
+
+let main_w_ref = ref w_starter ;;
+
+let act () = List.iter(
+  fun k -> 
+    let sk = string_of_int k in 
+    force_add_on_ref main_w_ref; 
+    print_string(sk^" of 8000 done\n");
+    flush stdout
+)(Int_range.range 1 8000) ;;
+
+
+let (W(_,unadjusted_rev_list,_)) = (!main_w_ref) ;; 
+
+let adjust x = if x<20 then x else x+1 ;;
+
+let adjusted_list = List.rev_map adjust unadjusted_rev_list ;;
+
+let slice k = Int_range.scale (fun j->List.nth adjusted_list (50*(k-1)+j-1)) 1 50 ;;
+
+let all_slices = Int_range.scale slice 1 160 ;;
+
+let check1 = (adjusted_list = List.flatten all_slices) ;;
+
+let u1 = Image.image (fun l ->String.concat ";" (Image.image string_of_int l)) all_slices ;;
+
+let u2 = "\n\n\n[\n" ^ (String.concat ";\n" u1) ^ "\n];;\n\n\n" ;;
+
+let ap1 = Absolute_path.of_string "lib/Departementale/executable_dupa.ml";;
+
+let act2 () = Replace_inside.overwrite_between_markers_inside_file 
+    ~overwriter:u2 ("(* aaa *)","(* bbb *)") ap1 ;;
+
+let check2 = (adjusted_list = Executable_dupa.Private.pseudorandom_list) ;;
+
+(*
+
+let z1 = Departements.from_southeast_to_northwest ;;
+
+let z2 = Ordered.sort Total_ordering.for_integers z1 ;;
+
+let whole = Ordered.Se (Int_range.range 1 95);;
+
+let z3 = Ordered.setminus Total_ordering.for_integers  whole z2 ;;
+
+let z4 = Ordered.image (fun x->(x,List.length(List.filter (fun y->y=x) z1))) z2 ;;
+
+let z5 = Int_range.index_everything z1 ;;
+
+let z6 = List.filter (fun (k,x)->x=91) z5 ;;
+
+*)
+end;;
+
+(************************************************************************************************************************
  Entry 14 : produce rotated drawings and put them into Departements
 ************************************************************************************************************************)
 module Snip14 = struct 
@@ -225,25 +310,6 @@ let go3 () =
    let _ = update (!main_ref) in  
    () ;;    
 
-(* expanding the "update" function  *)
-
-let go3 () = 
-   let _ = (main_ref := default_starter ) in 
-   let w = (!main_ref) in  
-   let dep = next_departement w in 
-   let visit_was_successful = qa_session (w,dep) in 
-   let visit = Vi(dep,visit_was_successful) in 
-   let _ = react_to_visit w visit in 
-   () ;;  
-
-(* removing  let visit_was_successful = qa_session (w,dep) in let visit = Vi(dep,visit_was_successful) in  *)
-
-let go4 () = 
-   let _ = (main_ref := default_starter ) in 
-   let w = (!main_ref) in  
-   let dep = next_departement w in 
-   let _ = qa_session (w,dep) in 
-   () ;;  
 
 
 end;;

@@ -18,7 +18,7 @@ val constructor :
       (variable_name * variable_definition) list ->
       (string*(variable_name * variable_name)) list  ->
       (string*(string*string*string)) list  ->
-      (string*string*(string list)) list  ->  
+      (string*string*(string list)*string) list  ->  
       t
 
 val write : t -> unit       
@@ -236,11 +236,12 @@ let parse_path_move typed_path_name=
     raise(Parse_path_move_exn typed_path_name) ;;       
         
 
-let add_path env (path_description,starter,path_contents) =
+let add_path env (path_description,starter,path_contents,scolor) =
+    let color_opt = (if scolor="" then None else Some scolor) in 
     let path_moves = Image.image parse_path_move path_contents in 
      {
         env with 
-        paths = (path_description,{starting_point = starter; moves=path_moves;}):: env.paths ;
+        paths = (path_description,{starting_point = starter; moves=path_moves;color=color_opt}):: env.paths ;
     };;
 
 let add_paths env paths = List.fold_left add_path env paths ;;
@@ -289,7 +290,7 @@ let write_point (point_name,UPo((vn1,vn2),(fl1,fl2))) =
 let write_points l =
     String.concat "\n" (List.rev_map write_point l) ;; 
 
-let write_arc (arc_name,UA((pt_name1,_,_),(start_angle,end_angle,radius))) = 
+let write_arc (arc_name,UA((pt_name1,_,pt_name3),(start_angle,end_angle,radius))) = 
     "\\def"^
     (write_variable_name(VN arc_name))
     ^"{"
@@ -298,20 +299,21 @@ let write_arc (arc_name,UA((pt_name1,_,_),(start_angle,end_angle,radius))) =
         ^(write_float start_angle)^":"
         ^(write_float end_angle)^":"     
         ^(write_float radius)
-        ^")"
-    ^"}" ;;
+        ^") -- ("^pt_name3^") }"
+    ;;
 
 let write_arcs l =
     String.concat "\n" (List.rev_map write_arc l) ;; 
   
 let write_move = function 
-   To_point(pt_name) -> "-- ("^pt_name^")"
+   To_point(pt_name) -> "("^pt_name^")"
    |Along_arc(arc_name) -> "\\"^arc_name  ;;
     
 let write_path (path_description,path) = 
+    let color_slot = (match path.color with None->"" |Some color->"["^color^"]") in
     "% "^path_description^"\n"
-    ^"\\filldraw ("^path.starting_point^") "
-    ^(String.concat " " (Image.image write_move path.moves))^" ;" ;;
+    ^"\\filldraw"^color_slot^" ("^path.starting_point^") -- "
+    ^(String.concat " -- " (Image.image write_move path.moves))^" ;" ;;
 
 let write_paths l =
     String.concat "\n" (List.rev_map write_path l) ;; 

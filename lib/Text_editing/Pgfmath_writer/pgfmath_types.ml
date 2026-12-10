@@ -15,6 +15,6 @@ type variable_definition =
 type mover_in_path = To_point of string |Along_arc of string;;
 
 type unnamed_point = UPo of (variable_name * variable_name) * (float * float) ;;
-type unnamed_arc = UA of (string * string * string) * (float * float *float) ;; 
-type unnamed_path = {starting_point: string; moves: mover_in_path list} ;;
+type unnamed_arc = UA of (string * string * string) * (float * float *float);; 
+type unnamed_path = {starting_point: string; moves: mover_in_path list; color: string option} ;;
     

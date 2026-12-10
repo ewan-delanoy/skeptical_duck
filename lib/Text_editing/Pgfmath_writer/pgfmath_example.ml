@@ -81,12 +81,12 @@ let env_for_a = Pgfmath_environment.constructor
       
    ]
    [
-      ("Left pedestal","A1",["(p)A4";"(p)A5";"(p)A6"]);
-      ("Left wing","A2",["(p)A3";"(p)A9";"(p)A8"]);
-      ("Right pedestal","A10",["(p)A15";"(p)A16";"(p)A17"]);
-      ("Right wing","A13",["(p)A14";"(p)A9";"(p)A8"]);
-      ("Shadow of right wing","A11",["(p)A12";"(p)A18";"(p)A19"]);
-      ("Bar","A20",["(p)A21";"(p)A23";"(p)A22"]);
+      ("Left pedestal","A1",["(p)A4";"(p)A5";"(p)A6"],"");
+      ("Left wing","A2",["(p)A3";"(p)A9";"(p)A8"],"");
+      ("Right pedestal","A10",["(p)A15";"(p)A16";"(p)A17"],"");
+      ("Right wing","A13",["(p)A14";"(p)A9";"(p)A8"],"");
+      ("Shadow of right wing","A11",["(p)A12";"(p)A18";"(p)A19"],"");
+      ("Bar","A20",["(p)A21";"(p)A23";"(p)A22"],"");
    ]
 ;;
 
@@ -130,9 +130,8 @@ let env_for_b = Pgfmath_environment.constructor
     (VN"xb28",Leaf 9.1  );
     (VN"yb29",Leaf 1.5  );
     (VN"yb30",Leaf 1.3  );
-    (VN"xb32",Leaf 5.2  );
     (VN"yb32",Leaf 1.6  );
-    (VN"xb33",Leaf 8.1  );
+    (VN"xb33",Leaf 8.2  );
     (VN"yb33",Leaf 1.2  );
     (VN"xb34",Leaf 2.2  );
     (VN"yb34",Leaf 1.  );
@@ -141,6 +140,7 @@ let env_for_b = Pgfmath_environment.constructor
     (VN"yb36",Leaf 0.7  );
     (VN"xb37",Leaf 3.9  );
     (VN"xb39",Leaf 8.  );
+    (VN"xb42",Leaf 7.2  );
 
    ]
    [
@@ -175,7 +175,7 @@ let env_for_b = Pgfmath_environment.constructor
       ("B29",(VN"xb7",VN"yb29"));
       ("B30",(VN"xb2",VN"yb30"));
       ("B31",(VN"xb3",VN"yb30"));
-      ("B32",(VN"xb32",VN"yb32"));
+      ("B32",(VN"xb4",VN"yb32"));
       ("B33",(VN"xb33",VN"yb33"));
       ("B34",(VN"xb34",VN"yb34"));
       ("B35",(VN"xb35",VN"yb34"));
@@ -183,27 +183,35 @@ let env_for_b = Pgfmath_environment.constructor
       ("B37",(VN"xb37",VN"yb36"));
       ("B38",(VN"xb3",VN"yb36"));
       ("B39",(VN"xb39",VN"yb36"));
-
+      ("B40",(VN"xb4",VN"yb36"));
+      ("B41",(VN"xb4",VN"yb33"));
+      ("B42",(VN"xb42",VN"yb33"));
+      ("B43",(VN"xb42",VN"yb36"));
 
    ] 
    [
-     ("leftArcInLeftUpperLune",("B22","B32","B25"));
-     ("rightArcInLeftUpperLune",("B25","B33","B22"));
-     ("leftArcInRightUpperLune",("B31","B34","B28"));
-     ("rightArcInRightUpperLune",("B29","B35","B31"));
+     ("leftArcInLeftUpperLune",("B18","B15","B11"));
+     ("rightArcInLeftUpperLune",("B12","B16","B19"));
+     ("leftArcInRightUpperLune",("B19","B13","B12"));
+     ("rightArcInRightUpperLune",("B5","B14","B20"));
+
+     ("leftArcInLeftLowerLune",("B32","B27","B22"));
+     ("rightArcInLeftLowerLune",("B23","B28","B42"));
+     ("leftArcInRightLowerLune",("B33","B25","B24"));
+     ("rightArcInRightLowerLune",("B24","B26","B39"));
    ]
    [
-      ("The hinge","B1",["(p)B2";"(p)B3";"(p)B4";"(p)B6";"(p)B7"]);
-      ("Lower inter-hinge","B2",["(p)B9";"(p)B10";"(p)B11"]);
-      ("Upper inter-hinge","B12",["(p)B13";"(p)B14";"(p)B3"]);
-      ("Middle hinge","B9",["(p)B15";"(p)B16";"(p)B14"]);
-      ("Left upper lune","B22",["(a)leftArcInLeftUpperLune";"(a)rightArcInLeftUpperLune"]);
-      ("Right upper lune","B31",["(a)leftArcInRightUpperLune";"(p)B29";"(a)rightArcInRightUpperLune"]);
-      ("Lower plank","B15",["(p)B17";"(p)B18";"(p)B19"]);
-      ("Middle plank","B20",["(p)B21";"(p)B22";"(p)B23"]);
-      ("Upper plank","B24",["(p)B25";"(p)B26";"(p)B16"]);
-      ("Upper inter-scythe","B27",["(p)B28";"(p)B29";"(p)B26"]);
-      ("Middle inter-scythe","B21",["(p)B30";"(p)B31";"(p)B22"]);
+      ("The hinge","B36",["(p)B37";"(p)B2";"(p)B1";"(p)B6";"(p)B7";"(p)B29";"(p)B35";"(p)B34"],"");
+      ("Lower inter-hinge","B37",["(p)B38";"(p)B31";"(p)B30"],"");
+      ("Upper inter-hinge","B8",["(p)B9";"(p)B3";"(p)B2"],"");
+      ("Middle hinge","B38",["(p)B40";"(p)B4";"(p)B3"],"");
+      ("Upper plank","B10",["(p)B12";"(p)B5";"(p)B4"],"");
+      ("Middle plank","B21",["(p)B24";"(p)B20";"(p)B19";"(p)B18";"(p)B17"],"");
+      ("Lower plank","B40",["(p)B39";"(p)B33";"(p)B41"],"");
+      ("Left upper lune","B18",["(a)leftArcInLeftUpperLune";"(p)B11";"(p)B12";"(a)rightArcInLeftUpperLune";"(p)B19";"(p)B18"],"");
+      ("Right upper lune","B19",["(a)leftArcInRightUpperLune";"(p)B12";"(p)B5";"(a)rightArcInRightUpperLune";"(p)B20";"(p)B19"],"");
+      ("Left lower lune","B40",["(p)B32";"(a)leftArcInLeftLowerLune";"(p)B22";"(p)B23";"(a)rightArcInLeftLowerLune";"(p)B42";"(p)B43"],"blue");
+      ("Right lower lune","B33",["(a)leftArcInRightLowerLune";"(p)B24";"(a)rightArcInRightLowerLune";"(p)B39";"(p)B33"],"red");
    ];;   
 
 
