@@ -637,7 +637,7 @@ let qa_session (w,dep) =
   and pstatus = Plan_for_the_future.write_status w.plan dep in   
   let announcement = (string_of_int w.timer) ^ " - " ^ "Current departement : " ^ (Departement.to_string dep) ^ 
   " [ " ^ pstatus ^ ", " ^ (Mastering_status.to_string mstatus) ^ " ]" in 
-  let _ = Line_based_front_end.set_content_at_paragraph main_front_end ~update_display:true 1 [announcement] in 
+  let _ = Line_based_front_end.add_lines_to_paragraph main_front_end ~update_display:true 1 [announcement] in 
   helper_for_qa_session  dep_nbr true (Int_range.index_everything (temp2@[None])) ;;
 
 module Cursor = struct 
@@ -645,7 +645,7 @@ module Cursor = struct
 let total_length = List.length pseudorandom_list;;  
 
 let next_pair cursor_value =
-    let putative_next_val = cursor_value in 
+    let putative_next_val = cursor_value + 1 in 
     let next_val = (
       if putative_next_val > total_length  
       then 1
@@ -723,9 +723,9 @@ let read () =
 let default_starter = {
     mastering_data = Mastering_manager.starter ;
     plan =  Plan_for_the_future.starter ; 
-    timer = 0;
+    timer = 1;
     news_archive=[];
-    cursor_in_pseudorandom_list=1;
+    cursor_in_pseudorandom_list=0;
    } ;;
 
 let main_ref = ref (try read() with _->default_starter) ;; 
@@ -766,7 +766,7 @@ let reset () = (main_ref:=default_starter;write()) ;;
 
 
 let go () = 
-   let _ = (main_ref := default_starter ) in 
+   let _ = (main_ref := read () ) in 
    while true do update_main_ref () done ;;    
 
 
@@ -778,3 +778,4 @@ let main (_args:string array) = World.go ();;
 end ;;
 
 let main = Private.main ;;
+

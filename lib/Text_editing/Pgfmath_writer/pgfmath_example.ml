@@ -128,6 +128,7 @@ let env_for_b = Pgfmath_environment.constructor
     (VN"xb27",Leaf 8.4  );
     (VN"yb27",Leaf 2.5  );
     (VN"xb28",Leaf 9.1  );
+    (VN"yb28",Leaf 3.6  );
     (VN"yb29",Leaf 1.5  );
     (VN"yb30",Leaf 1.3  );
     (VN"yb32",Leaf 1.6  );
@@ -171,7 +172,7 @@ let env_for_b = Pgfmath_environment.constructor
       ("B25",(VN"xb25",VN"yb25"));
       ("B26",(VN"xb26",VN"yb25"));
       ("B27",(VN"xb27",VN"yb27"));
-      ("B28",(VN"xb28",VN"yb27"));
+      ("B28",(VN"xb28",VN"yb28"));
       ("B29",(VN"xb7",VN"yb29"));
       ("B30",(VN"xb2",VN"yb30"));
       ("B31",(VN"xb3",VN"yb30"));
@@ -210,8 +211,8 @@ let env_for_b = Pgfmath_environment.constructor
       ("Lower plank","B40",["(p)B39";"(p)B33";"(p)B41"],"");
       ("Left upper lune","B18",["(a)leftArcInLeftUpperLune";"(p)B11";"(p)B12";"(a)rightArcInLeftUpperLune";"(p)B19";"(p)B18"],"");
       ("Right upper lune","B19",["(a)leftArcInRightUpperLune";"(p)B12";"(p)B5";"(a)rightArcInRightUpperLune";"(p)B20";"(p)B19"],"");
-      ("Left lower lune","B40",["(p)B32";"(a)leftArcInLeftLowerLune";"(p)B22";"(p)B23";"(a)rightArcInLeftLowerLune";"(p)B42";"(p)B43"],"blue");
-      ("Right lower lune","B33",["(a)leftArcInRightLowerLune";"(p)B24";"(a)rightArcInRightLowerLune";"(p)B39";"(p)B33"],"red");
+      ("Left lower lune","B40",["(p)B32";"(a)leftArcInLeftLowerLune";"(p)B22";"(p)B23";"(a)rightArcInLeftLowerLune";"(p)B42";"(p)B43"],"");
+      ("Right lower lune","B33",["(a)leftArcInRightLowerLune";"(p)B24";"(a)rightArcInRightLowerLune";"(p)B39";"(p)B33"],"");
    ];;   
 
 
