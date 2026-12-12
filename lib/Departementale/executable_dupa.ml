@@ -38,9 +38,15 @@ type mastering_item = Msti of departement * mastering_status;;
 
 type mastering_manager = Mama of mastering_item list ;;
 
+type status_manager = {
+  i_mastering_data : mastering_manager ;
+  i_plan : plan_for_the_future ; 
+} ;;
+
 type world = {
   mastering_data : mastering_manager ;
   plan : plan_for_the_future ; 
+  manager : status_manager ;
   timer : int ;
   news_archive : (departement * visit_result) list;
   cursor_in_pseudorandom_list : int ;
@@ -49,6 +55,8 @@ type world = {
 let required_number_of_days_between_rare_visits = 15 ;;
 
 let required_number_of_rare_visits_for_mastery = 5 ;; 
+
+module Cursor = struct 
 
 let pseudorandom_list = 
 [
@@ -213,6 +221,28 @@ let pseudorandom_list =
 61;54;55;76;43;93;10;79;15;14;23;7;91;90;42;15;75;66;71;16;7;72;26;47;57;6;93;7;95;42;28;40;19;76;1;8;76;29;40;40;75;14;31;14;41;77;81;24;52;91;
 32;92;56;79;45;55;34;77;53;77;24;42;60;69;30;3;2;69;8;75;74;55;23;88;77;22;63;48;65;81;57;59;12;2;81;86;30;74;23;19;26;83;45;72;72;41;15;41;88;91
 ];;
+
+
+let total_length = List.length pseudorandom_list;;  
+
+let next_pair cursor_value =
+    let putative_next_val = cursor_value + 1 in 
+    let next_val = (
+      if putative_next_val > total_length  
+      then 1
+      else putative_next_val 
+    ) in 
+    (next_val,List.nth pseudorandom_list (next_val-1)) ;;
+
+let rec next_value_occurring_in_list cursor_value dep_nbrs = 
+    let new_pair = next_pair cursor_value in 
+    let (cursor_value2,new_val) = new_pair in 
+    if List.mem new_val dep_nbrs 
+    then new_pair
+    else next_value_occurring_in_list cursor_value2 dep_nbrs ;; 
+
+
+end ;;
 
 
 module Departement = struct 
@@ -437,7 +467,7 @@ let message  = function
    |Effective_repetitive_visit_made(is_first_visit,k) -> "has just been " ^ (visited_again is_first_visit) ^" successfully. "^(more_visits k)^" to go before familiarity."
    |Familiarity_reached -> "is now fully familiar."
    |Next_rare_visit_is_now_possible (k) -> "is now visitable. "^(more_rare_visits k)^" to go before mastery."
-   |Effective_rare_visit_made(k) -> "has just been visited successfully in isolation. "^(more_rare_visits k)^" to go before mastery."
+   |Effective_rare_visit_made(k) -> "has recently been visited successfully in isolation. "^(more_rare_visits k)^" to go before mastery."
    |Full_mastery_reached -> "is now fully mastered. Congratulations !";; 
 
 let line_for_one (dep,v_result) = (Departement.to_string dep) ^ " " ^ (message v_result) ;;
@@ -640,46 +670,76 @@ let qa_session (w,dep) =
   let _ = Line_based_front_end.add_lines_to_paragraph main_front_end ~update_display:true 1 [announcement] in 
   helper_for_qa_session  dep_nbr true (Int_range.index_everything (temp2@[None])) ;;
 
-module Cursor = struct 
-
-let total_length = List.length pseudorandom_list;;  
-
-let next_pair cursor_value =
-    let putative_next_val = cursor_value + 1 in 
-    let next_val = (
-      if putative_next_val > total_length  
-      then 1
-      else putative_next_val 
-    ) in 
-    (next_val,List.nth pseudorandom_list (next_val-1)) ;;
-
-let rec next_value_occurring_in_list cursor_value dep_nbrs = 
-    let new_pair = next_pair cursor_value in 
-    let (cursor_value2,new_val) = new_pair in 
-    if List.mem new_val dep_nbrs 
-    then new_pair
-    else next_value_occurring_in_list cursor_value2 dep_nbrs ;; 
 
 
-end ;;
+
+
+module Status_manager = struct 
+
+module Crobj = struct 
+  let salt = "Status_manager." ;;
+  let label_for_mastering_data = salt ^ "i_mastering_data" ;;
+  let label_for_plan  = salt ^ "i_plan" ;;
+  
+  let of_concrete_object ccrt_obj = 
+    let g=Concrete_object.get_record ccrt_obj in 
+    {
+    i_mastering_data =  Mastering_manager.Crobj.of_concrete_object (g label_for_mastering_data);
+    i_plan = Plan_for_the_future.Crobj.of_concrete_object (g label_for_plan) ; 
+   } ;;
+  
+  let to_concrete_object stm = 
+   let items =  
+   [
+     label_for_mastering_data, Mastering_manager.Crobj.to_concrete_object stm.i_mastering_data ;
+     label_for_plan, Plan_for_the_future.Crobj.to_concrete_object stm.i_plan ;
+   ] in 
+   Concrete_object_t.Record items ;;
+  
+  
+end;; 
+
+let starter = {
+    i_mastering_data = Mastering_manager.starter ;
+    i_plan =  Plan_for_the_future.starter ; 
+   } ;;
+
+let next_random_departement stma current_cursor_value= 
+  let (Mama l)= stma.i_mastering_data in 
+  let dep_nbrs = Image.image (fun (Msti(Dep(nbr,_),_))->nbr) l in  
+  let (next_cursor_value,dep_nbr) = Cursor.next_value_occurring_in_list current_cursor_value dep_nbrs in 
+  (next_cursor_value,Departement.of_int dep_nbr);;  
+
+let next_nonrandom_departement stma = 
+  Plan_for_the_future.next_departement stma.i_plan ;;    
+
+let react_to_visit stma visit =
+   let (Mama old_mastering_data) = stma.i_mastering_data in 
+   let (new_mastering_data,news1) = Update_mastering_data.react_collectively_to_visit visit old_mastering_data in
+   let (new_plan,news2) = Plan_for_the_future.react_to_visit stma.i_plan visit in 
+   ({
+    i_mastering_data =  Mama new_mastering_data;
+    i_plan = new_plan ; 
+   },news1,news2 );;
+
+
+end ;;  
 
 module World = struct 
 
   
 let next_departement w = 
-  let (Mama l)= w.mastering_data in 
   if w.timer mod 2 = 1
-  then let dep_nbrs = Image.image (fun (Msti(Dep(nbr,_),_))->nbr) l in  
-       let (cursor_value,dep_nbr) = Cursor.next_value_occurring_in_list w.cursor_in_pseudorandom_list dep_nbrs in 
-       let dep = Departement.of_int dep_nbr in 
-       (dep,{w with cursor_in_pseudorandom_list = cursor_value})
-  else (Plan_for_the_future.next_departement w.plan,w) ;;  
+  then let (next_cursor_value,dep) = Status_manager.next_random_departement w.manager w.cursor_in_pseudorandom_list in 
+       (dep,{w with cursor_in_pseudorandom_list = next_cursor_value})
+  else (Status_manager.next_nonrandom_departement w.manager,w) ;;  
   
  
 module Crobj = struct 
   let salt = "World." ;;
   let label_for_mastering_data = salt ^ "mastering_data" ;;
   let label_for_plan  = salt ^ "plan" ;;
+  let label_for_manager  = salt ^ "manager" ;;
   let label_for_timer  = salt ^ "timer" ;;
   let label_for_news_archive  = salt ^ "news_archive" ;;
   let label_for_cursor_in_pseudorandom_list  = salt ^ "cursor_in_pseudorandom_list" ;;
@@ -689,6 +749,7 @@ module Crobj = struct
     {
     mastering_data =  Mastering_manager.Crobj.of_concrete_object (g label_for_mastering_data);
     plan = Plan_for_the_future.Crobj.of_concrete_object (g label_for_plan) ; 
+    manager = Status_manager.Crobj.of_concrete_object (g label_for_manager) ; 
     timer = Crobj_converter.int_of_concrete_object (g label_for_timer);
     news_archive = News_archive.Crobj.list_of_concrete_object(g label_for_news_archive);
     cursor_in_pseudorandom_list = Crobj_converter.int_of_concrete_object (g label_for_cursor_in_pseudorandom_list);
@@ -699,6 +760,7 @@ module Crobj = struct
    [
      label_for_mastering_data, Mastering_manager.Crobj.to_concrete_object w.mastering_data ;
      label_for_plan, Plan_for_the_future.Crobj.to_concrete_object w.plan ;
+     label_for_manager, Status_manager.Crobj.to_concrete_object w.manager ;
      label_for_timer, Crobj_converter.int_to_concrete_object ( w.timer ) ;
      label_for_news_archive,News_archive.Crobj.list_to_concrete_object (w.news_archive) ;
      label_for_cursor_in_pseudorandom_list, Crobj_converter.int_to_concrete_object ( w.cursor_in_pseudorandom_list ) ;
@@ -723,6 +785,7 @@ let read () =
 let default_starter = {
     mastering_data = Mastering_manager.starter ;
     plan =  Plan_for_the_future.starter ; 
+    manager = Status_manager.starter ;
     timer = 1;
     news_archive=[];
     cursor_in_pseudorandom_list=0;
@@ -736,16 +799,14 @@ let write () =
   Io.overwrite_with ap_for_persistent_storage text;;
 
 let react_to_visit w visit =
-   let (Mama old_mastering_data) = w.mastering_data in 
-   let (new_mastering_data,news1) = Update_mastering_data.react_collectively_to_visit visit old_mastering_data in
-   let (new_plan,news2) = Plan_for_the_future.react_to_visit w.plan visit in 
+   let (new_manager,news1,news2) = Status_manager.react_to_visit w.manager visit in 
    let recent_news = news1 @ news2 in
    let retained_news = News_archive.react_to_recent_news w.news_archive recent_news in  
    let lines_for_retained_news = Visit.lines_for_several retained_news in 
    let _ = Line_based_front_end.add_lines_to_paragraph main_front_end ~update_display:true 1 lines_for_retained_news in 
    ({
-    mastering_data =  Mama new_mastering_data;
-    plan = new_plan ; 
+    w with
+    manager = new_manager;
     timer = w.timer + 1;
     news_archive = retained_news ;
     cursor_in_pseudorandom_list = w.cursor_in_pseudorandom_list;
