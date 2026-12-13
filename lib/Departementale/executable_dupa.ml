@@ -56,7 +56,7 @@ let required_number_of_days_between_rare_visits = 15 ;;
 
 let required_number_of_rare_visits_for_mastery = 5 ;; 
 
-module Cursor = struct 
+module Pseudorandom = struct 
 
 let pseudorandom_list = 
 [
@@ -707,7 +707,7 @@ let starter = {
 let next_random_departement stma current_cursor_value= 
   let (Mama l)= stma.i_mastering_data in 
   let dep_nbrs = Image.image (fun (Msti(Dep(nbr,_),_))->nbr) l in  
-  let (next_cursor_value,dep_nbr) = Cursor.next_value_occurring_in_list current_cursor_value dep_nbrs in 
+  let (next_cursor_value,dep_nbr) = Pseudorandom.next_value_occurring_in_list current_cursor_value dep_nbrs in 
   (next_cursor_value,Departement.of_int dep_nbr);;  
 
 let next_nonrandom_departement stma = 

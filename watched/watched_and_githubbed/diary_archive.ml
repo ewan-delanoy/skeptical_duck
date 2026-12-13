@@ -2,6 +2,617 @@ open Skeptical_duck_lib ;;
 open Needed_values ;;
 
 (************************************************************************************************************************
+ Entry 17 : Debugging session for Executable_dupa
+************************************************************************************************************************)
+module Snip17 = struct 
+
+(*
+Pgfmath_environment.write Pgfmath_example.env_for_a ;;
+
+Pgfmath_environment.write Pgfmath_example.env_for_b ;; 
+
+
+
+let z1 = (!(Line_based_front_end.Private.Unconstrained.ref_for_successive_values)) ;;
+
+let z2 = List.nth z1 0 ;;
+let z3 = List.nth z1 1 ;;
+
+Pri.Cursor.next_value_occurring_in_list 4 (Int_range.range 1 95);;
+
+Executable_dupa.main [||];;
+*)
+
+
+module Pri = Executable_dupa.Private ;;
+module W = Pri.World ;;
+open Pri ;;
+open W ;;
+
+
+
+
+
+let bad1 () = 
+
+   (main_ref:=default_starter;
+    update_main_ref(); 
+   update_main_ref()) ;;  
+
+(* expand update_main_ref *)
+
+let bad2 () =
+  (
+    main_ref:=default_starter;
+    let (new_w,_) = update (!main_ref) in 
+    main_ref:=new_w;
+    write();
+    update_main_ref()
+  );;    
+
+(* expand update *)    
+
+let bad3 () =
+  (
+    main_ref:=default_starter;
+    let w= default_starter in 
+    let (dep,newer_w) = next_departement w in 
+    let visit_was_successful = qa_session (newer_w,dep) in 
+    let visit = Vi(dep,visit_was_successful) in 
+    let (new_w,_) =  react_to_visit newer_w visit in 
+    main_ref:=new_w;
+    write();
+    update_main_ref()
+  );;    
+
+
+(* expand qa_session *) 
+
+let bad4 () =
+  (
+    main_ref:=default_starter;
+    let w= default_starter in 
+    let (dep,newer_w) = next_departement w in 
+    let (Dep(dep_nbr,_dep_name)) = dep in   
+    let temp1 = List.assoc dep_nbr Departements.rotating_neighbors in 
+    let temp2 = Image.image (fun dep_nbr ->
+     let dep_name = List.assoc dep_nbr Departements.indexed_names in 
+     Some(Dep(dep_nbr,dep_name))  
+    ) temp1 in 
+    let mstatus = Mastering_manager.get newer_w.mastering_data dep 
+    and pstatus = Plan_for_the_future.write_status newer_w.plan dep in   
+    let announcement = (string_of_int newer_w.timer) ^ " - " ^ "Current departement : " ^ (Departement.to_string dep) ^ 
+    " [ " ^ pstatus ^ ", " ^ (Mastering_status.to_string mstatus) ^ " ]" in 
+    let _ = Line_based_front_end.set_content_at_paragraph main_front_end ~update_display:true 1 [announcement] in
+    let visit_was_successful = helper_for_qa_session  dep_nbr true (Int_range.index_everything (temp2@[None])) in 
+    let visit = Vi(dep,visit_was_successful) in 
+    let (new_w,_) =  react_to_visit newer_w visit in 
+    main_ref:=new_w;
+    write();
+    update_main_ref()
+  );;
+
+(* expand helper_for_qa_session *) 
+
+let bad5 () =
+  (
+    main_ref:=default_starter;
+    let w= default_starter in 
+    let (dep,newer_w) = next_departement w in 
+    let (Dep(dep_nbr,_dep_name)) = dep in   
+    let temp1 = List.assoc dep_nbr Departements.rotating_neighbors in 
+    let temp2 = Image.image (fun dep_nbr ->
+     let dep_name = List.assoc dep_nbr Departements.indexed_names in 
+     Some(Dep(dep_nbr,dep_name))  
+    ) temp1 in 
+    let mstatus = Mastering_manager.get newer_w.mastering_data dep 
+    and pstatus = Plan_for_the_future.write_status newer_w.plan dep in   
+    let announcement = (string_of_int newer_w.timer) ^ " - " ^ "Current departement : " ^ (Departement.to_string dep) ^ 
+    " [ " ^ pstatus ^ ", " ^ (Mastering_status.to_string mstatus) ^ " ]" in 
+    let _ = Line_based_front_end.set_content_at_paragraph main_front_end ~update_display:true 1 [announcement] in
+    let user_was_always_correct_so_far=true and questions = (Int_range.index_everything (temp2@[None])) in 
+    let ((question_idx, dep_opt),rest) = List_again.head_with_tail questions in  
+    let _ = Line_based_front_end.print_line main_front_end ~update_display:true ("Neighbor " ^ (string_of_int question_idx) ^ " : ") in
+    let input_from_user = (flush stdout;read_line ()) in
+    let (expected,full_answer) = (match dep_opt with None->("","_(none)") |Some dep ->(Departement.name dep,Departement.to_string dep)) in 
+    let user_was_correct = (expand_abbreviations(Cull_string.trim_spaces input_from_user) = expected) in 
+    let feedback =(
+      if user_was_correct
+      then (if dep_opt=None
+            then " Correct (the answer is : none)."
+            else  "Correct : "^full_answer) 
+    else "Wrong, the correct answer is: " ^ expected ^ " ") in   
+    Line_based_front_end.print_string main_front_end ~update_display:true (input_from_user^" "^feedback);
+    let _ = Line_based_front_end.set_content_at_paragraph main_front_end ~update_display:false 2 (Departements.partial_drawing dep_nbr question_idx) in  
+    let visit_was_successful = helper_for_qa_session  dep_nbr (user_was_always_correct_so_far && user_was_correct) rest in 
+    let visit = Vi(dep,visit_was_successful) in 
+    let (new_w,_) =  react_to_visit newer_w visit in 
+    main_ref:=new_w;
+    write();
+    update_main_ref()
+  );;  
+
+(* simplify read_line *) 
+
+let bad6 () =
+  (
+    main_ref:=default_starter;
+    let w= default_starter in 
+    let (dep,newer_w) = next_departement w in 
+    let (Dep(dep_nbr,_dep_name)) = dep in   
+    let temp1 = List.assoc dep_nbr Departements.rotating_neighbors in 
+    let temp2 = Image.image (fun dep_nbr ->
+     let dep_name = List.assoc dep_nbr Departements.indexed_names in 
+     Some(Dep(dep_nbr,dep_name))  
+    ) temp1 in 
+    let mstatus = Mastering_manager.get newer_w.mastering_data dep 
+    and pstatus = Plan_for_the_future.write_status newer_w.plan dep in   
+    let announcement = (string_of_int newer_w.timer) ^ " - " ^ "Current departement : " ^ (Departement.to_string dep) ^ 
+    " [ " ^ pstatus ^ ", " ^ (Mastering_status.to_string mstatus) ^ " ]" in 
+    let _ = Line_based_front_end.set_content_at_paragraph main_front_end ~update_display:true 1 [announcement] in
+
+    let user_was_always_correct_so_far=true and questions = (Int_range.index_everything (temp2@[None])) in 
+    let ((question_idx, dep_opt),rest) = List_again.head_with_tail questions in  
+    let _ = Line_based_front_end.print_line main_front_end ~update_display:true ("Neighbor " ^ (string_of_int question_idx) ^ " : ") in
+    let input_from_user = "hsv" in
+    let (expected,full_answer) = (match dep_opt with None->("","_(none)") |Some dep ->(Departement.name dep,Departement.to_string dep)) in 
+    let user_was_correct = (expand_abbreviations(Cull_string.trim_spaces input_from_user) = expected) in 
+    let feedback =(
+      if user_was_correct
+      then (if dep_opt=None
+            then " Correct (the answer is : none)."
+            else  "Correct : "^full_answer) 
+    else "Wrong, the correct answer is: " ^ expected ^ " ") in   
+    Line_based_front_end.print_string main_front_end ~update_display:true (input_from_user^" "^feedback);
+    let _ = Line_based_front_end.set_content_at_paragraph main_front_end ~update_display:false 2 (Departements.partial_drawing dep_nbr question_idx) in  
+    let visit_was_successful = helper_for_qa_session  dep_nbr (user_was_always_correct_so_far && user_was_correct) rest in 
+    let visit = Vi(dep,visit_was_successful) in 
+    let (new_w,_) =  react_to_visit newer_w visit in 
+    main_ref:=new_w;
+    write();
+    update_main_ref()
+  );;    
+
+(* expand  helper_for_qa_session && simplify readline call*) 
+
+let bad7 () =
+  (
+    main_ref:=default_starter;
+    let w= default_starter in 
+    let (dep,newer_w) = next_departement w in 
+    let (Dep(dep_nbr,_dep_name)) = dep in   
+    let temp1 = List.assoc dep_nbr Departements.rotating_neighbors in 
+    let temp2 = Image.image (fun dep_nbr ->
+     let dep_name = List.assoc dep_nbr Departements.indexed_names in 
+     Some(Dep(dep_nbr,dep_name))  
+    ) temp1 in 
+    let mstatus = Mastering_manager.get newer_w.mastering_data dep 
+    and pstatus = Plan_for_the_future.write_status newer_w.plan dep in   
+    let announcement = (string_of_int newer_w.timer) ^ " - " ^ "Current departement : " ^ (Departement.to_string dep) ^ 
+    " [ " ^ pstatus ^ ", " ^ (Mastering_status.to_string mstatus) ^ " ]" in 
+    let _ = Line_based_front_end.set_content_at_paragraph main_front_end ~update_display:true 1 [announcement] in
+
+    let user_was_always_correct_so_far=true and questions = (Int_range.index_everything (temp2@[None])) in 
+    let ((question_idx, dep_opt),rest) = List_again.head_with_tail questions in  
+    let _ = Line_based_front_end.print_line main_front_end ~update_display:true ("Neighbor " ^ (string_of_int question_idx) ^ " : ") in
+    let input_from_user = "hsv" in
+    let (expected,full_answer) = (match dep_opt with None->("","_(none)") |Some dep ->(Departement.name dep,Departement.to_string dep)) in 
+    let user_was_correct = (expand_abbreviations(Cull_string.trim_spaces input_from_user) = expected) in 
+    let feedback =(
+      if user_was_correct
+      then (if dep_opt=None
+            then " Correct (the answer is : none)."
+            else  "Correct : "^full_answer) 
+    else "Wrong, the correct answer is: " ^ expected ^ " ") in   
+    Line_based_front_end.print_string main_front_end ~update_display:true (input_from_user^" "^feedback);
+    let _ = Line_based_front_end.set_content_at_paragraph main_front_end ~update_display:false 2 (Departements.partial_drawing dep_nbr question_idx) in  
+    
+    let user_was_always_correct_so_far2=(user_was_always_correct_so_far && user_was_correct) and questions2 = rest in 
+    let ((question_idx2, dep_opt2),rest2) = List_again.head_with_tail questions2 in  
+    let _ = Line_based_front_end.print_line main_front_end ~update_display:true ("Neighbor " ^ (string_of_int question_idx2) ^ " : ") in
+    let input_from_user2 = "Suisse" in
+    let (expected2,full_answer2) = (match dep_opt2 with None->("","_(none)") |Some dep ->(Departement.name dep,Departement.to_string dep)) in 
+    let user_was_correct2 = (expand_abbreviations(Cull_string.trim_spaces input_from_user2) = expected2) in 
+    let feedback2 =(
+    if user_was_correct2
+    then (if dep_opt2=None
+            then " Correct (the answer is : none)."
+            else  "Correct : "^full_answer2) 
+    else "Wrong, the correct answer is: " ^ expected2 ^ " ") in   
+    Line_based_front_end.print_string main_front_end ~update_display:true (input_from_user2^" "^feedback2);
+    let _ = Line_based_front_end.set_content_at_paragraph main_front_end ~update_display:false 2 (Departements.partial_drawing dep_nbr question_idx2) in  
+      
+    let visit_was_successful = helper_for_qa_session  dep_nbr (user_was_always_correct_so_far2 && user_was_correct2) rest2  in 
+    let visit = Vi(dep,visit_was_successful) in 
+    let (new_w,_) =  react_to_visit newer_w visit in 
+    main_ref:=new_w;
+    write();
+    update_main_ref()
+  );;    
+
+
+
+(* expand  helper_for_qa_session && simplify readline call several times *) 
+
+let bad8 () =
+  (
+    main_ref:=default_starter;
+    let w= default_starter in 
+    let (dep,newer_w) = next_departement w in 
+    let (Dep(dep_nbr,_dep_name)) = dep in   
+    let temp1 = List.assoc dep_nbr Departements.rotating_neighbors in 
+    let temp2 = Image.image (fun dep_nbr ->
+     let dep_name = List.assoc dep_nbr Departements.indexed_names in 
+     Some(Dep(dep_nbr,dep_name))  
+    ) temp1 in 
+    let mstatus = Mastering_manager.get newer_w.mastering_data dep 
+    and pstatus = Plan_for_the_future.write_status newer_w.plan dep in   
+    let announcement = (string_of_int newer_w.timer) ^ " - " ^ "Current departement : " ^ (Departement.to_string dep) ^ 
+    " [ " ^ pstatus ^ ", " ^ (Mastering_status.to_string mstatus) ^ " ]" in 
+    let _ = Line_based_front_end.set_content_at_paragraph main_front_end ~update_display:true 1 [announcement] in
+
+    let user_was_always_correct_so_far=true and questions = (Int_range.index_everything (temp2@[None])) in 
+    let ((question_idx, dep_opt),rest) = List_again.head_with_tail questions in  
+    let _ = Line_based_front_end.print_line main_front_end ~update_display:true ("Neighbor " ^ (string_of_int question_idx) ^ " : ") in
+    let input_from_user = "hsv" in
+    let (expected,full_answer) = (match dep_opt with None->("","_(none)") |Some dep ->(Departement.name dep,Departement.to_string dep)) in 
+    let user_was_correct = (expand_abbreviations(Cull_string.trim_spaces input_from_user) = expected) in 
+    let feedback =(
+      if user_was_correct
+      then (if dep_opt=None
+            then " Correct (the answer is : none)."
+            else  "Correct : "^full_answer) 
+    else "Wrong, the correct answer is: " ^ expected ^ " ") in   
+    Line_based_front_end.print_string main_front_end ~update_display:true (input_from_user^" "^feedback);
+    let _ = Line_based_front_end.set_content_at_paragraph main_front_end ~update_display:false 2 (Departements.partial_drawing dep_nbr question_idx) in  
+    
+    let user_was_always_correct_so_far2=(user_was_always_correct_so_far && user_was_correct) and questions2 = rest in 
+    let ((question_idx2, dep_opt2),rest2) = List_again.head_with_tail questions2 in  
+    let _ = Line_based_front_end.print_line main_front_end ~update_display:true ("Neighbor " ^ (string_of_int question_idx2) ^ " : ") in
+    let input_from_user2 = "Suisse" in
+    let (expected2,full_answer2) = (match dep_opt2 with None->("","_(none)") |Some dep ->(Departement.name dep,Departement.to_string dep)) in 
+    let user_was_correct2 = (expand_abbreviations(Cull_string.trim_spaces input_from_user2) = expected2) in 
+    let feedback2 =(
+    if user_was_correct2
+    then (if dep_opt2=None
+            then " Correct (the answer is : none)."
+            else  "Correct : "^full_answer2) 
+    else "Wrong, the correct answer is: " ^ expected2 ^ " ") in   
+    Line_based_front_end.print_string main_front_end ~update_display:true (input_from_user2^" "^feedback2);
+    let _ = Line_based_front_end.set_content_at_paragraph main_front_end ~update_display:false 2 (Departements.partial_drawing dep_nbr question_idx2) in  
+      
+    let user_was_always_correct_so_far3=(user_was_always_correct_so_far2 && user_was_correct2) and questions3 = rest2 in 
+    let ((question_idx3, dep_opt3),rest3) = List_again.head_with_tail questions3 in  
+    let _ = Line_based_front_end.print_line main_front_end ~update_display:true ("Neighbor " ^ (string_of_int question_idx3) ^ " : ") in
+    let input_from_user3 = "Jura" in
+    let (expected3,full_answer3) = (match dep_opt3 with None->("","_(none)") |Some dep ->(Departement.name dep,Departement.to_string dep)) in 
+    let user_was_correct3 = (expand_abbreviations(Cull_string.trim_spaces input_from_user3) = expected3) in 
+    let feedback3 =(
+     if user_was_correct3
+     then (if dep_opt3=None
+            then " Correct (the answer is : none)."
+            else  "Correct : "^full_answer3) 
+     else "Wrong, the correct answer is: " ^ expected3 ^ " ") in   
+    Line_based_front_end.print_string main_front_end ~update_display:true (input_from_user3^" "^feedback3);
+    let _ = Line_based_front_end.set_content_at_paragraph main_front_end ~update_display:false 2 (Departements.partial_drawing dep_nbr question_idx3) in  
+  
+
+    let visit_was_successful = helper_for_qa_session  dep_nbr (user_was_always_correct_so_far3 && user_was_correct3) rest3  in 
+    let visit = Vi(dep,visit_was_successful) in 
+    let (new_w,_) =  react_to_visit newer_w visit in 
+    main_ref:=new_w;
+    write();
+    update_main_ref()
+  );;    
+
+
+let bad9 () =
+  (
+    main_ref:=default_starter;
+    let w= default_starter in 
+    let (dep,newer_w) = next_departement w in 
+    let visit = Vi(dep,true) in 
+    let (new_w,_) =  react_to_visit newer_w visit in 
+    main_ref:=new_w;
+    update_main_ref()
+  ) ;;  
+end;;
+
+(************************************************************************************************************************
+ Entry 16 : Failed draft for Executable_dupa
+************************************************************************************************************************)
+module Snip16 = struct 
+
+
+
+module Pri = Executable_dupa.Private ;;
+
+type departement = Pri.departement = Dep of int * string  ;; 
+
+type visit = Pri.visit = Vi of departement * bool ;;
+
+
+type departement_status =
+    Not_familiar of int 
+   |Familiar_not_mastered of int * int 
+   |Mastered ;;
+
+type familiarity_change =
+  Familiarity_lost   
+ |Familiarity_reached
+ |Visits_before_familiarity_decrease of int  ;;
+
+type mastery_change =
+  Mastery_lost   
+ |Mastery_reached
+ |Days_before_visitability_decrease of int 
+ |Visits_before_mastery_decrease of int ;; 
+
+type combined_change = 
+  Familiarity_only of familiarity_change 
+  |Mastery_only of mastery_change 
+  |Combined of familiarity_change * mastery_change ;;
+
+
+
+
+module Departement = Pri.Departement ;;
+module Cursor = Pri.Cursor ;;
+module Visit = Pri.Visit ;;
+
+
+
+
+module Familiarity_status = struct 
+
+(* the parameter is the number of remaining visits before familiarity. *)
+
+type t = FS of int ;;
+
+
+
+module Crobj = struct 
+
+let of_concrete_object ccrt_obj= FS(Crobj_converter.int_of_concrete_object ccrt_obj) ;;
+
+let to_concrete_object (FS(nbr))=  Crobj_converter.int_to_concrete_object nbr;;  
+
+end ;;   
+
+let initial_number_of_visits_before_familiarity = 5 ;;
+
+let is_familiar (FS(nbr)) = (nbr=0) ;;  
+
+let react_to_unsuccessful_visit_of_self (FS(nbr)) = 
+  if nbr = initial_number_of_visits_before_familiarity
+  then None 
+  else Some(FS initial_number_of_visits_before_familiarity, Familiarity_lost);;
+
+let react_to_successful_visit_of_self (FS(nbr)) = 
+  match nbr with 
+  0 -> None 
+  |1 -> Some(FS 0,Familiarity_reached)
+  |_ -> Some(FS (nbr-1),Visits_before_familiarity_decrease(nbr-1)) ;;
+
+let react_to_visit_of_self fs visit_was_successful= 
+  if visit_was_successful 
+  then react_to_successful_visit_of_self fs 
+  else react_to_unsuccessful_visit_of_self fs;;
+
+end ;;
+
+module Mastery_status = struct 
+
+type t = {
+  remaining_days_before_visitability : int ;
+  remaining_visits_before_mastery : int ;
+} ;;
+
+module Crobj = struct 
+
+  let salt = "Mastery_status." ;;
+  let label_for_dbv = salt ^ "dbv" ;;
+  let label_for_vbm  = salt ^ "vbm" ;;
+  
+  let of_concrete_object ccrt_obj = 
+    let g=Concrete_object.get_record ccrt_obj in 
+    {
+    remaining_days_before_visitability = Crobj_converter.int_of_concrete_object (g label_for_dbv);
+    remaining_visits_before_mastery = Crobj_converter.int_of_concrete_object (g label_for_vbm);
+   } ;;
+  
+  let to_concrete_object w = 
+   let items =  
+   [
+     label_for_dbv, Crobj_converter.int_to_concrete_object ( w.remaining_days_before_visitability ) ;
+     label_for_vbm, Crobj_converter.int_to_concrete_object ( w.remaining_visits_before_mastery ) ;
+   ] in 
+   Concrete_object_t.Record items ;;
+
+
+end ;;   
+
+let initial_number_of_visits_before_mastery = 5 ;;
+let initial_number_of_days_before_visitability = 15 ;;
+
+let starter = {
+    remaining_days_before_visitability = initial_number_of_days_before_visitability;
+    remaining_visits_before_mastery = initial_number_of_visits_before_mastery;
+   } ;;
+
+let ender = {
+    remaining_days_before_visitability = 0;
+    remaining_visits_before_mastery = 0;
+   } ;;
+
+let is_mastered mst = (mst.remaining_visits_before_mastery=0) ;;
+
+let is_ready_to_be_visited mst = (mst.remaining_days_before_visitability=0) ;;
+
+let react_to_visit_of_another mst = 
+  let m = mst.remaining_days_before_visitability in 
+  match m with 
+  0 -> None 
+  |1 -> Some({mst with remaining_days_before_visitability=0},Mastery_reached)
+  |_ -> Some({mst with remaining_days_before_visitability=m-1},Days_before_visitability_decrease(m-1));;
+
+let react_to_unsuccessful_visit_of_self mst = 
+  if mst = starter
+  then None 
+  else Some(starter, Mastery_lost);; ;;
+
+let react_to_successful_visit_of_self mst = 
+  if mst.remaining_days_before_visitability<>0 
+  then None 
+  else  
+  let m = mst.remaining_visits_before_mastery in  
+ match m with 
+  0 -> None 
+  |1 -> Some(ender,Mastery_reached)
+  |_ -> Some({mst with remaining_visits_before_mastery =m-1},Visits_before_mastery_decrease(m-1)) ;; ;;
+
+let react_to_visit_of_self fs visit_was_successful= 
+  if visit_was_successful 
+  then react_to_successful_visit_of_self fs 
+  else react_to_unsuccessful_visit_of_self fs;;
+
+let remaining_days_before_visibility mst = mst.remaining_days_before_visitability ;;
+
+end ;;
+
+module Total_change = struct 
+
+
+
+let of_familiarity_change f_change = Familiarity_only f_change ;;
+
+let of_mastery_change m_change = Mastery_only m_change ;;
+
+let combine f_change m_change = Combined (f_change,m_change) ;;
+
+end ;;  
+
+module Total_status = struct 
+
+type t = TS of Familiarity_status.t * Mastery_status.t ;;  
+
+module Crobj = struct 
+
+let of_concrete_object ccrt_obj= 
+  let (fst,mst) = Crobj_converter_combinator.to_pair Familiarity_status.Crobj.of_concrete_object 
+  Mastery_status.Crobj.of_concrete_object  ccrt_obj in
+  TS(fst,mst);;
+
+let to_concrete_object (TS(fst,mst)) =
+   Crobj_converter_combinator.of_pair 
+          Familiarity_status.Crobj.to_concrete_object Mastery_status.Crobj.to_concrete_object (fst,mst);;  
+
+
+end ;;  
+
+let is_familiar_not_mastered_and_ready_to_be_visited (TS(fst,mst))= 
+  (Familiarity_status.is_familiar fst) && 
+  (not(Mastery_status.is_mastered mst)) &&
+  (Mastery_status.is_ready_to_be_visited mst)  ;;
+
+let is_mastered (TS(fst,mst)) = Mastery_status.is_mastered mst ;;
+
+let is_not_familiar (TS(fst,mst)) = not(Familiarity_status.is_familiar fst)  ;;
+
+let react_to_visit_of_another (TS(fst,mst)) = match Mastery_status.react_to_visit_of_another mst with
+  None -> None 
+  |Some(new_mst,mst_change) -> Some (TS(fst,new_mst),
+   Total_change.of_mastery_change mst_change) ;;
+
+let react_to_visit_of_self (TS(fst,mst)) visit_was_successful = 
+ let f_change_opt = Familiarity_status.react_to_visit_of_self fst visit_was_successful
+ and m_change_opt = Mastery_status.react_to_visit_of_self mst visit_was_successful in 
+ if (f_change_opt,m_change_opt)=(None,None) then None else 
+ match f_change_opt with 
+ None -> let (new_mst,mst_change) = Option.get m_change_opt in 
+         Some(TS(fst,new_mst),Total_change.of_mastery_change mst_change)
+ |(Some(new_fmt,fmt_change)) -> 
+   match m_change_opt with 
+ None -> Some(TS(new_fmt,mst),Total_change.of_familiarity_change fmt_change)
+ |(Some(new_mst,mst_change)) ->
+     Some(TS(new_fmt,new_mst), Total_change.combine fmt_change mst_change);;
+
+
+
+let react_to_visit dep stts (Vi(dep2,visit_was_successful)) = 
+  if dep2=dep 
+  then react_to_visit_of_self stts visit_was_successful  
+  else react_to_visit_of_another stts ;;
+
+let remaining_days_before_visibility (TS(fst,mst)) = Mastery_status.remaining_days_before_visibility mst ;;
+
+end ;;  
+
+module Status_manager = struct 
+
+type t = SM of (departement * Total_status.t) list ;;
+
+module Crobj = struct 
+
+let list_of_concrete_object ccrt_obj= 
+  SM(Crobj_converter_combinator.to_pair_list Departement.Crobj.of_concrete_object 
+  Total_status.Crobj.of_concrete_object ccrt_obj) ;;
+
+let list_to_concrete_object (SM l)= 
+  Crobj_converter_combinator.of_pair_list Departement.Crobj.to_concrete_object 
+  Total_status.Crobj.to_concrete_object l ;;
+
+
+end ;;  
+
+let next_random_departement (SM l) current_cursor_value= 
+  let nonmastered_deps =List.filter_map (fun (Dep(dep_nbr,_),stts)->
+      if not(Total_status.is_mastered stts)
+      then Some dep_nbr 
+      else None       
+  ) l in  
+  let (next_cursor_value,dep_nbr) = Cursor.next_value_occurring_in_list current_cursor_value nonmastered_deps in 
+  (next_cursor_value,Departement.of_int dep_nbr);;  
+
+let next_nonrandom_departement (SM l) = 
+  match List.find_opt (
+    fun (_dep,stts)->Total_status.is_familiar_not_mastered_and_ready_to_be_visited stts
+  ) l with  
+  Some(dep,_) -> dep 
+  |None ->
+    match List.find_opt (
+    fun (_dep,stts)->Total_status.is_not_familiar stts
+  ) l with  
+  Some(dep,_) -> dep 
+  |None ->
+    let (minimizer,_) = Min.minimize_it (fun (_dep,stts)->Total_status.remaining_days_before_visibility stts) l in 
+    fst(minimizer);; 
+
+ let react_to_visit (SM l) visit =
+   let temp1 = Image.image (fun (dep,stts) ->
+     (dep, Total_status.react_to_visit  dep stts visit)  
+   ) l in 
+   (SM(Image.image (fun (dep,change_opt)->
+     let (new_stts,change_description) = Option.get change_opt in 
+     (dep,new_stts) 
+   ) temp1),List.filter_map (fun (dep,change_opt)->
+     Option.map (fun (new_stts,change_description)->(dep,change_description)) change_opt 
+   ) temp1);; 
+
+
+
+end ;;  
+
+Pri.Status_manager.react_to_visit ;; 
+
+(*
+
+module Check2 = (Status_manager:SM_TYPE) ;;
+
+*)
+end;;
+
+(************************************************************************************************************************
  Entry 15 : Create and store a pseudo-random list
 ************************************************************************************************************************)
 module Snip15 = struct 
