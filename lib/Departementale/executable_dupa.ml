@@ -4,57 +4,70 @@
 
 *)
 
-module Private = struct
 
-exception Empty_plan ;;
+module Private = struct 
 
-type data_for_incompletely_mastered_deps = {
-   number_of_days_before_next_rare_visit : int ;
-   number_of_rare_visits_already_made : int ;
-} ;;
-
-type mastering_status = 
-     Fully_mastered 
-    |Not_mastered_yet of data_for_incompletely_mastered_deps ;;
-
-type departement = Dep of int * string ;;
+type departement = Dep of int * string  ;; 
 
 type visit = Vi of departement * bool ;;
 
-type pftf_element = Pftfe of (departement * int);;
-
-type plan_for_the_future = Pftf of pftf_element list ;;
-
-type visit_result =
-    Downfall_after_full_mastery 
-   |Downfall_after_incomplete_mastery 
-   |Next_rare_visit_is_now_possible of int 
-   |Effective_repetitive_visit_made of bool * int
-   |Effective_rare_visit_made of int
-   |Familiarity_reached 
-   |Full_mastery_reached;; 
-
-type mastering_item = Msti of departement * mastering_status;; 
-
-type mastering_manager = Mama of mastering_item list ;;
-
-type status_manager = {
-  i_mastering_data : mastering_manager ;
-  i_plan : plan_for_the_future ; 
+type status = {
+  visits_before_familiarity : int ;
+  days_before_visitability : int ;
+  visits_before_mastery : int ;
 } ;;
 
+type familiarity_change = 
+    Familiarity_reached 
+   |Familiarity_closer of int ;;
+
+type mastery_change =    
+   Mastery_reached 
+  |Mastery_closer of int ;;
+  
+
+type status_change =
+  |Visitability_closer of int 
+  |Visitability_reached 
+  |Lost_everything
+  |Familiarity_only of familiarity_change 
+  |Mastery_only of mastery_change 
+  |Combined_change of familiarity_change * mastery_change ;;
+
+type status_manager = SM of (departement * status) list ;;
+
 type world = {
-  mastering_data : mastering_manager ;
-  plan : plan_for_the_future ; 
   manager : status_manager ;
   timer : int ;
-  news_archive : (departement * visit_result) list;
+  news_archive : (departement * status_change) list;
   cursor_in_pseudorandom_list : int ;
 } ;;
 
-let required_number_of_days_between_rare_visits = 15 ;;
+module Departement = struct 
 
-let required_number_of_rare_visits_for_mastery = 5 ;; 
+let of_int k = 
+   let name = List.assoc k Departements.indexed_names in 
+   Dep(k,name);;
+
+let to_string (Dep(k,name)) = 
+  if k>200
+  then name  
+  else name ^ "(" ^ (string_of_int k) ^ ")" ;; 
+
+let name (Dep(_k,nm)) = nm ;;
+
+module Crobj = struct 
+
+let of_concrete_object ccrt_obj= 
+  let (k,nm) = Crobj_converter_combinator.to_pair Crobj_converter.int_of_concrete_object Crobj_converter.string_of_concrete_object ccrt_obj in
+  Dep (k,nm);;
+
+let to_concrete_object (Dep (k,nm))= Crobj_converter_combinator.of_pair 
+          Crobj_converter.int_to_concrete_object Crobj_converter.string_to_concrete_object (k,nm);;
+
+end ;;   
+
+end ;;  
 
 module Pseudorandom = struct 
 
@@ -245,72 +258,305 @@ let rec next_value_occurring_in_list cursor_value dep_nbrs =
 end ;;
 
 
-module Departement = struct 
 
-let of_int k = 
-   let name = List.assoc k Departements.indexed_names in 
-   Dep(k,name);;
-
-let to_string (Dep(k,name)) = 
-  if k>200
-  then name  
-  else name ^ "(" ^ (string_of_int k) ^ ")" ;; 
-
-let name (Dep(_k,nm)) = nm ;;
+module Familiarity_change = struct 
 
 module Crobj = struct 
-
-let of_concrete_object ccrt_obj= 
-  let (k,nm) = Crobj_converter_combinator.to_pair Crobj_converter.int_of_concrete_object Crobj_converter.string_of_concrete_object ccrt_obj in
-  Dep (k,nm);;
-
-let to_concrete_object (Dep (k,nm))= Crobj_converter_combinator.of_pair 
-          Crobj_converter.int_to_concrete_object Crobj_converter.string_to_concrete_object (k,nm);;
-
-end ;;   
-
-end ;;  
-
-module Visit_result = struct 
-
+  
 exception Of_standardized_exn ;;  
 
-let of_standardized (v,k)= match v with 
-    1 -> Downfall_after_full_mastery 
-   |2 -> Downfall_after_incomplete_mastery 
-   |3 -> Next_rare_visit_is_now_possible(k) 
-   |4 -> Effective_repetitive_visit_made(true,k) 
-   |5 -> Effective_repetitive_visit_made(false,k) 
-   |6 -> Effective_rare_visit_made(k) 
-   |7 -> Familiarity_reached 
-   |8 -> Full_mastery_reached 
-   | _ -> raise Of_standardized_exn ;; 
+let of_standardized k= 
+   if k<0 then Familiarity_reached else Familiarity_closer k ;;
+   
 
 let to_standardized = function 
-    Downfall_after_full_mastery -> (1,0)
-   |Downfall_after_incomplete_mastery -> (2,0)
-   |Next_rare_visit_is_now_possible(k) -> (3,k)
-   |Effective_repetitive_visit_made(bowl,k)->((if bowl then 4 else 5),k)
-   |Effective_rare_visit_made(k) -> (6,k)
-   |Familiarity_reached -> (7,0)
-   |Full_mastery_reached -> (8,0);; 
+    Familiarity_reached  -> (-1)
+   |Familiarity_closer(k) -> k;;   
+  
+let of_concrete_object ccrt_obj= 
+  of_standardized (Crobj_converter.int_of_concrete_object ccrt_obj) ;;
+
+let to_concrete_object fam_change= Crobj_converter.int_to_concrete_object 
+          (to_standardized fam_change);;
+
+end ;;  
+
+end ;;  
+
+module Mastery_change = struct 
 
 module Crobj = struct 
+  
+exception Of_standardized_exn ;;  
 
+let of_standardized k= 
+   if k<0 then Mastery_reached else Mastery_closer k ;;
+   
+
+let to_standardized = function 
+    Mastery_reached  -> (-1)
+   |Mastery_closer(k) -> k;;   
+  
 let of_concrete_object ccrt_obj= 
-  let (i,j) = Crobj_converter_combinator.to_pair Crobj_converter.int_of_concrete_object 
-  Crobj_converter.int_of_concrete_object ccrt_obj in
-  of_standardized (i,j);;
+  of_standardized (Crobj_converter.int_of_concrete_object ccrt_obj) ;;
 
-let to_concrete_object item =
-   let (i,j) = to_standardized item in 
-   Crobj_converter_combinator.of_pair 
-          Crobj_converter.int_to_concrete_object Crobj_converter.int_to_concrete_object (i,j);;
+let to_concrete_object fam_change= Crobj_converter.int_to_concrete_object 
+          (to_standardized fam_change);;
 
+end ;;  
+
+end ;;  
+
+
+module Status_change = struct 
+
+  module Crobj = struct 
+  
+exception Of_standardized_exn of int * int * int ;;  
+
+let of_standardized (k1,k2,k3)= match k1 with  
+   1 -> Visitability_closer(k2)
+  |2 -> Visitability_reached
+  |3 -> Lost_everything
+  |4 -> Familiarity_only(Familiarity_reached)
+  |5 -> Familiarity_only(Familiarity_closer(k2))
+  |6 -> Mastery_only(Mastery_reached)
+  |7 -> Mastery_only(Mastery_closer(k2))
+  |8 -> Combined_change (Familiarity_reached,Mastery_reached) 
+  |9 -> Combined_change (Familiarity_reached,Mastery_closer(k2)) 
+  |10 -> Combined_change (Familiarity_closer(k2),Mastery_reached) 
+  |11 -> Combined_change (Familiarity_closer(k2),Mastery_closer(k3)) 
+  | _ -> raise(Of_standardized_exn(k1,k2,k3));;   
+   
+
+let to_standardized = function 
+   Visitability_closer(k2)->(1,k2,0) 
+  |Visitability_reached->(2,0,0) 
+  |Lost_everything->(3,0,0)
+  |Familiarity_only(Familiarity_reached)->(4,0,0)
+  |Familiarity_only(Familiarity_closer(k2))->(5,k2,0)
+  |Mastery_only(Mastery_reached)->(6,0,0)
+  |Mastery_only(Mastery_closer(k2))->(7,k2,0)
+  |Combined_change (Familiarity_reached,Mastery_reached) -> (8,0,0)
+  |Combined_change (Familiarity_reached,Mastery_closer(k2)) -> (9,k2,0)
+  |Combined_change (Familiarity_closer(k2),Mastery_reached) -> (10,k2,0)
+  |Combined_change (Familiarity_closer(k2),Mastery_closer(k3)) -> (11,k2,k3);;   
+  
+   let ioc = Crobj_converter.int_of_concrete_object ;;
+
+   let of_concrete_object ccrt_obj= 
+       of_standardized( Crobj_converter_combinator.to_triple ioc  ioc ioc ccrt_obj) ;;
+ 
+   let itc = Crobj_converter.int_to_concrete_object ;;  
+
+   let to_concrete_object st_change= Crobj_converter_combinator.of_triple itc itc itc 
+          (to_standardized st_change);;
+    
+   
+
+end ;;  
+
+exception Nothing_to_combine ;;
+
+let combine fam_change_opt mast_change_opt = 
+   match fam_change_opt with 
+   None ->
+       ( match mast_change_opt with 
+        None -> raise Nothing_to_combine 
+       |(Some mast_change) -> (Mastery_only mast_change)
+       )
+   |(Some fam_change) ->
+        ( match mast_change_opt with 
+        None -> (Familiarity_only fam_change)
+       |(Some mast_change) -> (Combined_change(fam_change,mast_change))
+       )
+   ;;
+
+  let write_visits = function 
+       1 -> "one visit"
+    | d ->  (string_of_int d)^" visits" ;;  
+
+  let write_days = function 
+       1 -> "one day"
+    | d ->  (string_of_int d)^" days" ;;  
+
+let to_string = function 
+   Visitability_closer(d)->"has "^(write_days d)^" to go before being visited again."
+  |Visitability_reached->"is now visitable."
+  |Lost_everything->"has lost everything."
+  |Familiarity_only(Familiarity_reached)->"is now familiar."
+  |Familiarity_only(Familiarity_closer(v))->"is "^(write_visits v)^" away from familiarity."
+  |Mastery_only(Mastery_reached)->"is now mastered."
+  |Mastery_only(Mastery_closer(v))->"is "^(write_visits v)^" away from mastery."
+  |Combined_change (Familiarity_reached,Mastery_reached) -> "is now both familiar and mastered."
+  |Combined_change (Familiarity_reached,Mastery_closer(v)) -> "is now familiar and "^(write_visits v)^" away from mastery."
+  |Combined_change (Familiarity_closer(v),Mastery_reached) -> "is now mastered and "^(write_visits v)^" away from familiarity."
+  |Combined_change (Familiarity_closer(v1),Mastery_closer(v2)) ->
+       "is now "^(write_visits v1)^" away from familiarity and "^(write_visits v2)^" away from mastery.";;      
+
+let is_reportable = function 
+   Visitability_closer(_)-> false
+  |Visitability_reached
+  |Lost_everything
+  |Familiarity_only(Familiarity_reached)
+  |Familiarity_only(Familiarity_closer(_))
+  |Mastery_only(Mastery_reached)
+  |Mastery_only(Mastery_closer(_))
+  |Combined_change (Familiarity_reached,Mastery_reached) 
+  |Combined_change (Familiarity_reached,Mastery_closer(_)) 
+  |Combined_change (Familiarity_closer(_),Mastery_reached) 
+  |Combined_change (Familiarity_closer(_),Mastery_closer(_)) -> true;;   
 
 end ;;   
 
+module Status = struct 
+
+  module Crobj = struct 
+
+    let ioc = Crobj_converter.int_of_concrete_object ;;
+
+    let of_concrete_object ccrt_obj= 
+  let (vbf,dbv,vbm) = Crobj_converter_combinator.to_triple ioc  ioc ioc ccrt_obj in
+  {
+    visits_before_familiarity =vbf ;
+    days_before_visitability =dbv ;
+    visits_before_mastery = vbm ;
+  };;
+
+     let itc = Crobj_converter.int_to_concrete_object ;;  
+
+let to_concrete_object stts= Crobj_converter_combinator.of_triple itc itc itc 
+          (stts.visits_before_familiarity,
+           stts.days_before_visitability,
+           stts.visits_before_mastery);;
+    
+
+  end ;;  
+
+  let starter = {
+    visits_before_familiarity =5 ;
+    days_before_visitability =15 ;
+    visits_before_mastery = 5 ;
+  };;
+
+  let master = {
+    visits_before_familiarity =0 ;
+    days_before_visitability =0 ;
+    visits_before_mastery = 0 ;
+  };;
+
+  let react_to_visit_of_another stts =
+    let m = stts.days_before_visitability in 
+    if m = 0 then None else 
+    Some(
+      {stts with days_before_visitability =m-1 ;},
+      (if m=1 then Visitability_reached else Visitability_closer(m-1))
+    )   ;;
+
+  let has_had_no_success_yet stts =
+    (stts.visits_before_familiarity = starter.visits_before_familiarity) && 
+    (stts.visits_before_mastery = starter.visits_before_mastery) 
+
+  let react_to_unsuccessful_visit_of_self stts =
+    if has_had_no_success_yet stts then None else 
+    Some(
+      starter,
+      Lost_everything
+    )   ;;  
+
+  let react_to_successful_visit_of_self stts =
+    let old_vbf = stts.visits_before_familiarity 
+    and old_dbv = stts.days_before_visitability 
+    and old_vbm = stts.visits_before_mastery in 
+    let fam_change_opt = (
+      match old_vbf with 
+      0 -> None 
+      |1 -> Some Familiarity_reached 
+      |_ -> Some(Familiarity_closer (old_vbf-1))
+    ) 
+    and mast_change_opt = (
+      if old_dbv<>0 then None else 
+       match old_vbm with 
+      0 -> None 
+      |1 -> Some Mastery_reached 
+      |_ -> Some(Mastery_closer (old_vbm-1))  
+    ) in 
+    if (fam_change_opt,mast_change_opt)=(None,None)
+    then None 
+    else
+    let (new_dbv,new_vbm)=(
+        if old_dbv<>0 
+        then (old_dbv-1,old_vbm)
+        else
+        match old_vbm with 
+        0 -> (old_dbv-1,old_vbm)
+        |1 -> (0,0)
+        | _ ->(starter.days_before_visitability,old_vbm-1)
+    ) in 
+    let new_stts = {
+      visits_before_familiarity = max 0 (old_vbf-1) ;
+      days_before_visitability =new_dbv ;
+      visits_before_mastery = new_vbm ;
+    }  in   
+
+    Some(
+      new_stts,
+      Status_change.combine fam_change_opt mast_change_opt 
+    )   ;;  
+
+    let react_to_visit_of_self stts visit_was_successful= 
+  if visit_was_successful 
+  then react_to_successful_visit_of_self stts 
+  else react_to_unsuccessful_visit_of_self stts;;
+
+    let is_familiar stts = (stts.visits_before_familiarity = 0) ;; 
+
+    let is_mastered stts = (stts.visits_before_mastery = 0) ;; 
+
+    let is_visitable stts = (stts.days_before_visitability = 0) ;; 
+
+    let is_familiar_not_mastered_and_ready_to_be_visited stts = 
+      (is_familiar stts) && (not(is_mastered stts)) && (is_visitable stts);;
+
+    let days_before_visitability stts = stts.days_before_visitability ;;
+    
+    let write_days = function 
+      0 -> "today"
+    | 1 -> "tomorrow"
+    | d -> "in "^(string_of_int d)^" days" ;;
+
+    let mastery_to_string stts = 
+        if is_mastered stts 
+        then "mastered"  
+        else
+        let d = stts.visits_before_mastery in 
+        (string_of_int d)^" rare visits to go before mastery, starting "^
+        (write_days stts.days_before_visitability) ;; 
+
+    let write_visits = function 1 -> "one visit" |k->(string_of_int k)^" visits" 
+
+    let familiarity_to_string stts = match stts.visits_before_familiarity with 
+       0 -> "familiar"
+       | k -> (write_visits k)^" before familiarity" ;;    
+
+
 end ;;  
+
+module DepWithStatus = struct 
+
+let react_to_visit dep stts (Vi(dep2,visit_was_successful)) = 
+  if dep2=dep 
+  then Status.react_to_visit_of_self stts visit_was_successful  
+  else Status.react_to_visit_of_another stts ;;  
+
+let line_for_one_opt (dep,st_change) = 
+  if not(Status_change.is_reportable st_change)
+  then None   
+  else Some((Departement.to_string dep) ^ " " ^ (Status_change.to_string st_change)) ;;
+
+let lines_for_several l = List.filter_map line_for_one_opt l ;;  
+
+end ;;   
 
 module News_archive = struct 
 
@@ -318,11 +564,11 @@ module Crobj = struct
 
 let list_of_concrete_object ccrt_obj= 
   Crobj_converter_combinator.to_pair_list Departement.Crobj.of_concrete_object 
-  Visit_result.Crobj.of_concrete_object ccrt_obj ;;
+  Status_change.Crobj.of_concrete_object ccrt_obj ;;
 
 let list_to_concrete_object pair= 
   Crobj_converter_combinator.of_pair_list Departement.Crobj.to_concrete_object 
-  Visit_result.Crobj.to_concrete_object pair ;;
+  Status_change.Crobj.to_concrete_object pair ;;
 
 
 end ;;  
@@ -337,288 +583,61 @@ let react_to_recent_news older_news recent_news =
 
 end ;;  
 
-module Data_for_incompletely_mastered_deps = struct 
 
-  module Crobj = struct 
-  let salt = "Data_for_incompletely_mastered_deps." ;;
-  let label_for_nod = salt ^ "number_of_days_before_next_rare_visit" ;;
-  let label_for_nor  = salt ^ "number_of_rare_visits_already_made" ;;
-  
-  let of_concrete_object ccrt_obj = 
-    let g=Concrete_object.get_record ccrt_obj in 
-    {
-      number_of_days_before_next_rare_visit =  Crobj_converter.int_of_concrete_object (g label_for_nod);
-      number_of_rare_visits_already_made = Crobj_converter.int_of_concrete_object (g label_for_nor) ; 
-    } ;;
-  
-  let to_concrete_object dt = 
-   let items =  
-   [
-     label_for_nod, Crobj_converter.int_to_concrete_object dt.number_of_days_before_next_rare_visit ;
-     label_for_nor, Crobj_converter.int_to_concrete_object dt.number_of_rare_visits_already_made ;
-   ] in 
-   Concrete_object_t.Record items ;;
-  
-  
-end;; 
+module Status_manager = struct 
 
-module Private = struct 
-
-let write_days = function 
-  0 -> "today"
-  | 1 -> "tomorrow"
-  | d -> "in "^(string_of_int d)^" days" ;;
-
-end ;;  
-
-let starter ={number_of_days_before_next_rare_visit=0 ; number_of_rare_visits_already_made=0;} ;;
-
-let to_string dt = 
-  let d = required_number_of_rare_visits_for_mastery - dt.number_of_rare_visits_already_made in 
-  (string_of_int d)^" rare visits to go before mastery, starting "^(Private.write_days dt.number_of_days_before_next_rare_visit) ;; 
-
-end ;;  
-
-module Mastering_status = struct 
-
-let of_standardized (is_full,data_for_incomplete_mastery) =
-    if is_full then Fully_mastered else Not_mastered_yet (data_for_incomplete_mastery) ;;
-
-let to_standardized = function 
-    Fully_mastered -> (true,{number_of_days_before_next_rare_visit =0 ; number_of_rare_visits_already_made= 0 ;})
-   |Not_mastered_yet (dt) ->  (false,dt);;
 
 
 module Crobj = struct 
 
-let of_concrete_object ccrt_obj= 
-  let (b,dt) = Crobj_converter_combinator.to_pair Crobj_converter.bool_of_concrete_object 
-  Data_for_incompletely_mastered_deps.Crobj.of_concrete_object ccrt_obj in
-  of_standardized (b,dt);;
+let list_of_concrete_object ccrt_obj= 
+  SM(Crobj_converter_combinator.to_pair_list Departement.Crobj.of_concrete_object 
+  Status.Crobj.of_concrete_object ccrt_obj) ;;
 
-let to_concrete_object item =
-   let (b,dt) = to_standardized item in 
-   Crobj_converter_combinator.of_pair 
-          Crobj_converter.bool_to_concrete_object Data_for_incompletely_mastered_deps.Crobj.to_concrete_object (b,dt);;
+let list_to_concrete_object (SM l)= 
+  Crobj_converter_combinator.of_pair_list Departement.Crobj.to_concrete_object 
+  Status.Crobj.to_concrete_object l ;;
 
-end ;;   
-
-
-let to_string = function 
-  Fully_mastered -> "mastered"
-  |Not_mastered_yet dt ->  Data_for_incompletely_mastered_deps.to_string dt ;;
 
 end ;;  
 
-module Mastering_item = struct 
+let next_random_departement (SM l) current_cursor_value= 
+  let nonmastered_deps =List.filter_map (fun (Dep(dep_nbr,_),stts)->
+      if not(Status.is_mastered stts)
+      then Some dep_nbr 
+      else None       
+  ) l in  
+  let (next_cursor_value,dep_nbr) = Pseudorandom.next_value_occurring_in_list current_cursor_value nonmastered_deps in 
+  (next_cursor_value,Departement.of_int dep_nbr);;  
 
-module Crobj = struct 
+let next_nonrandom_departement (SM l) = 
+  match List.find_opt (
+    fun (_dep,stts)->Status.is_familiar_not_mastered_and_ready_to_be_visited stts
+  ) l with  
+  Some(dep,_) -> dep 
+  |None ->
+    match List.find_opt (
+    fun (_dep,stts)->not(Status.is_familiar stts)
+  ) l with  
+  Some(dep,_) -> dep 
+  |None ->
+    let (minimizer,_) = Min.minimize_it (fun (_dep,stts)->Status.days_before_visitability stts) l in 
+    fst(minimizer);; 
 
-let of_concrete_object ccrt_obj= 
-  let (dep,status) = Crobj_converter_combinator.to_pair Departement.Crobj.of_concrete_object Mastering_status.Crobj.of_concrete_object ccrt_obj in
-  Msti (dep,status);;
+ let react_to_visit (SM l) visit =
+   let temp1 = Image.image (fun (dep,old_stts) ->
+     ((dep,old_stts), DepWithStatus.react_to_visit  dep old_stts visit)  
+   ) l in 
+   (SM(Image.image (fun ((dep,old_stts),change_opt)->
+     match change_opt with 
+     None -> (dep,old_stts)
+     |(Some(new_stts,_change_description))->  (dep,new_stts) 
+   ) temp1),List.filter_map (fun (dep,change_opt)->
+     Option.map (fun (_new_stts,change_description)->(fst dep,change_description)) change_opt 
+   ) temp1);; 
 
-let to_concrete_object (Msti (dep,status))= Crobj_converter_combinator.of_pair 
-          Departement.Crobj.to_concrete_object Mastering_status.Crobj.to_concrete_object (dep,status);;
-
-end ;;   
-
-end ;;  
-
-
-module Mastering_manager = struct 
-
-module Crobj = struct 
-
-let of_concrete_object ccrt_obj= Mama(Crobj_converter_combinator.to_list Mastering_item.Crobj.of_concrete_object ccrt_obj);;
-
-let to_concrete_object  (Mama l)= Crobj_converter_combinator.of_list Mastering_item.Crobj.to_concrete_object l;;
-
-end ;;   
-
-let get (Mama l) dep=Option.get(List.find_map (fun(Msti(dep2,status)) ->if dep2=dep then Some status else None ) l) ;; 
-
-let starter = Mama(Image.image ( 
-    fun k->let dep=Departement.of_int k in 
-    Msti(dep,Not_mastered_yet(Data_for_incompletely_mastered_deps.starter))
-  )  Departements.from_southeast_to_northwest) ;;
-
-
-
-end ;;   
-
-module Visit = struct 
-
- let more_visits k =
-   if k = 1 
-   then "One more visit"
-   else (string_of_int k)^" more visits" ;; 
-
- let more_rare_visits k =
-   if k = 1 
-   then "One more rare visit"
-   else (string_of_int k)^" more rare visits" ;;   
-
-let visited_again is_first_visit = if is_first_visit then "visited" else "revisited" ;;   
-
-let message  = function
-    Downfall_after_full_mastery -> "has fallen from heaven. How are the mighty fallen !"
-   |Downfall_after_incomplete_mastery -> "has fallen and returned to zero."
-   |Effective_repetitive_visit_made(is_first_visit,k) -> "has just been " ^ (visited_again is_first_visit) ^" successfully. "^(more_visits k)^" to go before familiarity."
-   |Familiarity_reached -> "is now fully familiar."
-   |Next_rare_visit_is_now_possible (k) -> "is now visitable. "^(more_rare_visits k)^" to go before mastery."
-   |Effective_rare_visit_made(k) -> "has recently been visited successfully in isolation. "^(more_rare_visits k)^" to go before mastery."
-   |Full_mastery_reached -> "is now fully mastered. Congratulations !";; 
-
-let line_for_one (dep,v_result) = (Departement.to_string dep) ^ " " ^ (message v_result) ;;
-
-let lines_for_several l = Image.image line_for_one l ;;
-  
-end ;;  
-
-
-module Update_mastering_data = struct 
-
-
-let start = {
-          number_of_days_before_next_rare_visit = 0 ;
-          number_of_rare_visits_already_made = 0 ;
-        } ;;
-
-let ordinary_day_goes_by dt =    
-    let remaining_days = dt.number_of_days_before_next_rare_visit in 
-    match remaining_days with 
-    0 -> (Not_mastered_yet dt,None)
-    | 1 -> (Not_mastered_yet {dt with number_of_days_before_next_rare_visit=0;},Some(Next_rare_visit_is_now_possible(required_number_of_rare_visits_for_mastery-dt.number_of_rare_visits_already_made)))
-    |_-> (Not_mastered_yet {dt with number_of_days_before_next_rare_visit=remaining_days-1;},None);; 
-   
-let register_effective_visit dt = 
-  let new_nbr_of_rare_visits = dt.number_of_rare_visits_already_made+1 in
-  let remaining=required_number_of_rare_visits_for_mastery-new_nbr_of_rare_visits in  
-  if remaining=0 
-  then (Fully_mastered,Some Full_mastery_reached) 
-  else (Not_mastered_yet({
-          number_of_days_before_next_rare_visit = required_number_of_days_between_rare_visits ;
-          number_of_rare_visits_already_made = new_nbr_of_rare_visits ;
-        }),Some (Effective_rare_visit_made(remaining))) ;;
-
-let react_to_visit_of_self dt visit_was_successful = 
-  if not visit_was_successful 
-  then let result_opt = (
-         if dt = Data_for_incompletely_mastered_deps.starter 
-         then None 
-         else Some(Downfall_after_incomplete_mastery)
-      ) in  
-      (Not_mastered_yet start,result_opt)
-  else 
-  let remaining_days = dt.number_of_days_before_next_rare_visit in 
-  if remaining_days > 0 (* the successful visit is too early *) 
-  then   ordinary_day_goes_by dt  
-  else  register_effective_visit dt ;;
-
-let react_individually_to_visit (Vi(visited_dep,visit_was_successful)) (Msti(dep,mastering_dt))  = 
-  match  mastering_dt with 
-  Fully_mastered -> 
-    if visited_dep <> dep 
-    then (Fully_mastered,None)
-    else if visit_was_successful 
-         then  (Fully_mastered,None)
-         else  (Not_mastered_yet(start),Some(Downfall_after_full_mastery))
-  |Not_mastered_yet dt ->
-    if visited_dep = dep 
-    then react_to_visit_of_self dt visit_was_successful
-    else ordinary_day_goes_by dt  ;;  
-
-let react_collectively_to_visit visit items  =
-  let temp1 = Image.image (fun item->(item,react_individually_to_visit visit item)) items in 
-  let new_items = Image.image (fun (Msti(dep,_old_status),(new_status,_result_opt))->
-      Msti(dep,new_status)
-    ) temp1 
-  and news = List.filter_map (fun (Msti(dep,_old_status),(_new_status,result_opt))->Option.map (fun res->(dep,res)) result_opt) temp1 in 
-  (new_items,news)  ;;  
-
-end ;;
-   
-
-
-
-
-module Pftf_element = struct 
-
-module Crobj = struct 
-
-let of_concrete_object ccrt_obj= 
-  let (dep,nm) = Crobj_converter_combinator.to_pair Departement.Crobj.of_concrete_object Crobj_converter.int_of_concrete_object ccrt_obj in
-  Pftfe (dep,nm);;
-
-let to_concrete_object (Pftfe (dep,nm))= Crobj_converter_combinator.of_pair 
-          Departement.Crobj.to_concrete_object Crobj_converter.int_to_concrete_object (dep,nm);;
-
-end ;;   
-
-end ;;  
-
-
-module Plan_for_the_future = struct 
-
-let required_number_of_repetitions_for_brainwashing = 5 ;; 
-
-let starter =  Pftf(
-  Image.image ( 
-    fun k->let dep=Departement.of_int k in 
-    Pftfe(dep,required_number_of_repetitions_for_brainwashing)
-  )  Departements.from_southeast_to_northwest
-) ;;
-
-let react_to_promotion (Pftf l) promoted_dep = 
-  Pftf(List.filter(fun (Pftfe(dep,_)) -> dep = promoted_dep) l);;
-
-let react_to_demotion (Pftf l) demoted_dep = 
-  let new_l = (
-    if List.exists (fun (Pftfe(dep,_remaining_repetitions)) -> dep = demoted_dep) l
-    then l 
-    else l@[(Pftfe(demoted_dep,required_number_of_repetitions_for_brainwashing))]  
-  ) in 
-  Pftf(new_l);;
-
-let react_to_visit (Pftf l) (Vi(visited_dep,visit_was_successful)) = 
-  match l with 
-  [] -> raise Empty_plan
-  |(Pftfe(dep,remaining_repetitions))::other_elts ->
-     if dep <> visited_dep 
-     then (Pftf l,[])  
-     else 
-     let state_was_initial = (remaining_repetitions=required_number_of_repetitions_for_brainwashing) in 
-     if not(visit_was_successful)
-     then let new_pftf = Pftf((Pftfe(dep,required_number_of_repetitions_for_brainwashing))::other_elts) in 
-          (new_pftf,(if state_was_initial then [] else [dep,Downfall_after_incomplete_mastery]))
-     else
-     let m=remaining_repetitions-1  in 
-     if m=0
-     then  (Pftf(other_elts),[dep,Familiarity_reached])
-     else  
-     let final_pftf = Pftf((Pftfe(dep,m))::other_elts) in  
-    (final_pftf,[dep,Effective_repetitive_visit_made(state_was_initial,m)]);; 
-   
-let next_departement (Pftf l) = let (Pftfe(dep,_))= List.hd l in dep ;; 
-
-let get_status (Pftf l) dep= List.find_map (fun (Pftfe(dep2,k))->if dep2=dep then Some k else None) l ;;
-
-let write_visits = function 1 -> "one visit" |k->(string_of_int k)^" visits" 
-
-let status_to_string = function 
-   None -> "familiar"
-   |Some k ->(write_visits k)^" before familiarity" ;;
-   
-let write_status pftf dep = status_to_string(get_status pftf dep) ;;   
-
-module Crobj = struct 
-
-let of_concrete_object ccrt_obj= Pftf (Crobj_converter_combinator.to_list Pftf_element.Crobj.of_concrete_object ccrt_obj);;
-
-let to_concrete_object (Pftf l)= Crobj_converter_combinator.of_list Pftf_element.Crobj.to_concrete_object l;;
-
-end ;;   
+let starter = SM (Image.image (fun dep_nbr->
+    (Departement.of_int dep_nbr,Status.starter)) Departements.from_southeast_to_northwest) ;;
 
 end ;;  
 
@@ -656,6 +675,7 @@ let rec helper_for_qa_session dep_nbr user_was_always_correct_so_far questions =
       let _ = Line_based_front_end.set_content_at_paragraph main_front_end ~update_display:false 2 (Departements.partial_drawing dep_nbr question_idx) in  
       helper_for_qa_session dep_nbr (user_was_always_correct_so_far && user_was_correct) rest  ;; 
 
+   
 let qa_session (w,dep) =
   let (Dep(dep_nbr,_dep_name)) = dep in   
   let temp1 = List.assoc dep_nbr Departements.rotating_neighbors in 
@@ -663,67 +683,14 @@ let qa_session (w,dep) =
      let dep_name = List.assoc dep_nbr Departements.indexed_names in 
      Some(Dep(dep_nbr,dep_name))  
   ) temp1 in 
-  let mstatus = Mastering_manager.get w.mastering_data dep 
-  and pstatus = Plan_for_the_future.write_status w.plan dep in   
+  let (SM l) = w.manager in  
+  let stts = List.assoc dep l in 
+  let mstatus = Status.mastery_to_string stts 
+  and pstatus = Status.familiarity_to_string stts in   
   let announcement = (string_of_int w.timer) ^ " - " ^ "Current departement : " ^ (Departement.to_string dep) ^ 
-  " [ " ^ pstatus ^ ", " ^ (Mastering_status.to_string mstatus) ^ " ]" in 
+  " [ " ^ pstatus ^ ", " ^ mstatus ^ " ]" in 
   let _ = Line_based_front_end.add_lines_to_paragraph main_front_end ~update_display:true 1 [announcement] in 
   helper_for_qa_session  dep_nbr true (Int_range.index_everything (temp2@[None])) ;;
-
-
-
-
-
-module Status_manager = struct 
-
-module Crobj = struct 
-  let salt = "Status_manager." ;;
-  let label_for_mastering_data = salt ^ "i_mastering_data" ;;
-  let label_for_plan  = salt ^ "i_plan" ;;
-  
-  let of_concrete_object ccrt_obj = 
-    let g=Concrete_object.get_record ccrt_obj in 
-    {
-    i_mastering_data =  Mastering_manager.Crobj.of_concrete_object (g label_for_mastering_data);
-    i_plan = Plan_for_the_future.Crobj.of_concrete_object (g label_for_plan) ; 
-   } ;;
-  
-  let to_concrete_object stm = 
-   let items =  
-   [
-     label_for_mastering_data, Mastering_manager.Crobj.to_concrete_object stm.i_mastering_data ;
-     label_for_plan, Plan_for_the_future.Crobj.to_concrete_object stm.i_plan ;
-   ] in 
-   Concrete_object_t.Record items ;;
-  
-  
-end;; 
-
-let starter = {
-    i_mastering_data = Mastering_manager.starter ;
-    i_plan =  Plan_for_the_future.starter ; 
-   } ;;
-
-let next_random_departement stma current_cursor_value= 
-  let (Mama l)= stma.i_mastering_data in 
-  let dep_nbrs = Image.image (fun (Msti(Dep(nbr,_),_))->nbr) l in  
-  let (next_cursor_value,dep_nbr) = Pseudorandom.next_value_occurring_in_list current_cursor_value dep_nbrs in 
-  (next_cursor_value,Departement.of_int dep_nbr);;  
-
-let next_nonrandom_departement stma = 
-  Plan_for_the_future.next_departement stma.i_plan ;;    
-
-let react_to_visit stma visit =
-   let (Mama old_mastering_data) = stma.i_mastering_data in 
-   let (new_mastering_data,news1) = Update_mastering_data.react_collectively_to_visit visit old_mastering_data in
-   let (new_plan,news2) = Plan_for_the_future.react_to_visit stma.i_plan visit in 
-   ({
-    i_mastering_data =  Mama new_mastering_data;
-    i_plan = new_plan ; 
-   },news1,news2 );;
-
-
-end ;;  
 
 module World = struct 
 
@@ -737,8 +704,6 @@ let next_departement w =
  
 module Crobj = struct 
   let salt = "World." ;;
-  let label_for_mastering_data = salt ^ "mastering_data" ;;
-  let label_for_plan  = salt ^ "plan" ;;
   let label_for_manager  = salt ^ "manager" ;;
   let label_for_timer  = salt ^ "timer" ;;
   let label_for_news_archive  = salt ^ "news_archive" ;;
@@ -747,9 +712,8 @@ module Crobj = struct
   let of_concrete_object ccrt_obj = 
     let g=Concrete_object.get_record ccrt_obj in 
     {
-    mastering_data =  Mastering_manager.Crobj.of_concrete_object (g label_for_mastering_data);
-    plan = Plan_for_the_future.Crobj.of_concrete_object (g label_for_plan) ; 
-    manager = Status_manager.Crobj.of_concrete_object (g label_for_manager) ; 
+  
+    manager = Status_manager.Crobj.list_of_concrete_object (g label_for_manager) ; 
     timer = Crobj_converter.int_of_concrete_object (g label_for_timer);
     news_archive = News_archive.Crobj.list_of_concrete_object(g label_for_news_archive);
     cursor_in_pseudorandom_list = Crobj_converter.int_of_concrete_object (g label_for_cursor_in_pseudorandom_list);
@@ -758,9 +722,7 @@ module Crobj = struct
   let to_concrete_object w = 
    let items =  
    [
-     label_for_mastering_data, Mastering_manager.Crobj.to_concrete_object w.mastering_data ;
-     label_for_plan, Plan_for_the_future.Crobj.to_concrete_object w.plan ;
-     label_for_manager, Status_manager.Crobj.to_concrete_object w.manager ;
+     label_for_manager, Status_manager.Crobj.list_to_concrete_object w.manager ;
      label_for_timer, Crobj_converter.int_to_concrete_object ( w.timer ) ;
      label_for_news_archive,News_archive.Crobj.list_to_concrete_object (w.news_archive) ;
      label_for_cursor_in_pseudorandom_list, Crobj_converter.int_to_concrete_object ( w.cursor_in_pseudorandom_list ) ;
@@ -783,8 +745,6 @@ let read () =
 
 
 let default_starter = {
-    mastering_data = Mastering_manager.starter ;
-    plan =  Plan_for_the_future.starter ; 
     manager = Status_manager.starter ;
     timer = 1;
     news_archive=[];
@@ -799,18 +759,16 @@ let write () =
   Io.overwrite_with ap_for_persistent_storage text;;
 
 let react_to_visit w visit =
-   let (new_manager,news1,news2) = Status_manager.react_to_visit w.manager visit in 
-   let recent_news = news1 @ news2 in
+   let (new_manager,recent_news) = Status_manager.react_to_visit w.manager visit in 
    let retained_news = News_archive.react_to_recent_news w.news_archive recent_news in  
-   let lines_for_retained_news = Visit.lines_for_several retained_news in 
+   let lines_for_retained_news = DepWithStatus.lines_for_several retained_news in 
    let _ = Line_based_front_end.add_lines_to_paragraph main_front_end ~update_display:true 1 lines_for_retained_news in 
-   ({
-    w with
+   {
     manager = new_manager;
     timer = w.timer + 1;
     news_archive = retained_news ;
     cursor_in_pseudorandom_list = w.cursor_in_pseudorandom_list;
-   },(recent_news,retained_news) );;
+   };;
 
 let update w =
    let (dep,newer_w) = next_departement w in 
@@ -819,7 +777,7 @@ let update w =
    react_to_visit newer_w visit;;
 
 let update_main_ref () =
-    let (new_w,_) = update (!main_ref) in 
+    let new_w = update (!main_ref) in 
     main_ref:=new_w;
     write();; 
 
@@ -828,15 +786,14 @@ let reset () = (main_ref:=default_starter;write()) ;;
 
 let go () = 
    let _ = (main_ref := read () ) in 
+   (* let _ = (main_ref := default_starter) in *)
    while true do update_main_ref () done ;;    
 
 
-end ;;  
-
+end ;;
 
 let main (_args:string array) = World.go ();;
 
 end ;;
 
 let main = Private.main ;;
-
