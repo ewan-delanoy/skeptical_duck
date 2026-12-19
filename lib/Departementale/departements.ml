@@ -341,7 +341,7 @@ let data_for_rotated_drawing =
  (9,[
   ("     ", [ ("hg", 1); ("hg", 4) ]);
   ("               ", [ ("hg", 1); ("Ari\195\168ge", 4); ("Aude", 12) ]);
-  ("           ", [ ("Andorra", 1); ("po", 9) ]);
+  ("           ", [ ("bs", 1); ("Andorra", 4); ("po", 12) ]);
  ]);
 
 
@@ -581,7 +581,7 @@ let data_for_rotated_drawing =
 
  (38,[
   ("                       ", [ ("Rh\195\180ne", 1); ("Ain", 13); ("Savoie", 18) ]);
-  ("                 ", [ ("Loire", 1);  ]);
+  ("                 ", [ ("Loire", 1) ]);
   ("                 ", [ ("Ard\195\168che", 1); ("Is\195\168re", 11) ]);
   ("                ", [ ("Dr\195\180me", 4); ("ha", 13) ]);
  ]);
@@ -624,7 +624,7 @@ let data_for_rotated_drawing =
   ("                    ", [ ("Allier", 1); ("Rh\195\180ne", 15) ]);
   ("            ", [ ("Loire", 8) ]);
   ("                    ", [ ("pdd", 1); ("Is\195\168re", 15) ]);
-  ("                     ", [ ("hl", 4); ("Ard\195\168che", 7); ("Dr\195\180me", 16) ]);
+  ("                     ", [ ("hl", 4); ("Ard\195\168che", 7) ]);
  ]);
 
 
@@ -763,9 +763,9 @@ let data_for_rotated_drawing =
 
 
  (59,[
-  ("                ", [ ("ma", 2); ("ma", 5); ("Belgique", 9) ]);
-  ("                 ", [ ("pdc", 1); ("Nord", 5); ("Belgique", 10) ]);
-  ("              ", [ ("Somme", 4); ("Aisne", 10) ]);
+  ("                   ", [ ("ma", 2); ("ma", 8); ("Belgique", 12) ]);
+  ("                   ", [ ("pdc", 1); ("Nord", 7); ("Belgique", 12) ]);
+  ("           ", [ ("Somme", 1); ("Aisne", 7) ]);
  ]);
 
 
@@ -1112,6 +1112,61 @@ let visualize x =
   let vx = List.assoc x rotating_neighbors in 
   (get_name x,Image.image get_name vx) ;;
 
+
+module Change_drawing = struct
+
+let string_of_inner_pair (name,i)=
+"("^(Strung.enclose name)^", "^(string_of_int i)^")";;
+
+let string_of_medium_pair (background,l)=
+ "("^(Strung.enclose background)^", [ "^
+ (String.concat "; " (Image.image string_of_inner_pair  l))^
+ " ])" ;;
+
+let offset1 = String.make 1 ' ';;
+let offset2 = String.make 1 ' ';;
+
+
+
+let string_of_final_pair (i,l)=
+offset1^"("^(string_of_int i)^",[\n"^
+ (String.concat "\n" (Image.image(fun mpair->offset1^offset2^(string_of_medium_pair mpair)^";") l))^"\n"^
+ offset1^"])" ;;
+
+  
+
+let string_of_final_pairs_list l=
+   "[\n\n"^
+   (String.concat "\n\n\n\n" (Image.image (fun fpair->(string_of_final_pair fpair)^";") l))^
+   "]";;
+
+let write_final_pairs_list l markers ap =
+  let text = "\n\n\n" ^ (string_of_final_pairs_list l) ^ "\n\n\n" in 
+  Replace_inside.overwrite_between_markers_inside_file 
+    ~overwriter:text markers ap ;;
+
+let order_on_final_pairs = 
+  ((Total_ordering.product Total_ordering.for_integers Total_ordering.standard): 
+    ( int * (string * (string * int) list) list) Total_ordering_t.t
+  );;
+
+let compute_and_register_new_data_for_departement departement_nbr = 
+  let drawing1 = Io.read_whole_file (Absolute_path.of_string "nonml_files/nongithubbed_nonml_files/drawing.txt")  in 
+  let lines1 = Lines_in_text.lines drawing1 in 
+  let decomposed_lines1 = Image.image Strung.extract_words_from_line lines1 in 
+  let new_data = Image.image (fun pair->
+    if (fst pair)=departement_nbr 
+    then (departement_nbr,decomposed_lines1)
+    else pair) data_for_rotated_drawing in 
+    let ordered_new_data = Ordered.to_list (Ordered.sort order_on_final_pairs new_data) in 
+  write_final_pairs_list ordered_new_data 
+  ("(* List for rotated drawing starts here *)","(* List for rotated drawing ends here *)") 
+  (Absolute_path.of_string "lib/Departementale/departements.ml");; 
+
+  end ;;
+
+
+let change_drawing_for_departement_number = Change_drawing.compute_and_register_new_data_for_departement ;;
 
 end ;;  
 

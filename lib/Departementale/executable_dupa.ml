@@ -41,6 +41,7 @@ type world = {
   timer : int ;
   news_archive : (departement * status_change) list;
   cursor_in_pseudorandom_list : int ;
+  correctness_rate : int ;
 } ;;
 
 module Departement = struct 
@@ -407,6 +408,19 @@ let is_reportable = function
   |Combined_change (Familiarity_closer(_),Mastery_reached) 
   |Combined_change (Familiarity_closer(_),Mastery_closer(_)) -> true;;   
 
+let is_short_lived = function 
+   Visitability_closer(_)
+  |Visitability_reached -> true
+  |Lost_everything
+  |Familiarity_only(Familiarity_reached)
+  |Familiarity_only(Familiarity_closer(_))
+  |Mastery_only(Mastery_reached)
+  |Mastery_only(Mastery_closer(_))
+  |Combined_change (Familiarity_reached,Mastery_reached) 
+  |Combined_change (Familiarity_reached,Mastery_closer(_)) 
+  |Combined_change (Familiarity_closer(_),Mastery_reached) 
+  |Combined_change (Familiarity_closer(_),Mastery_closer(_)) -> false;;  
+
 end ;;   
 
 module Status = struct 
@@ -576,7 +590,8 @@ end ;;
 let react_to_recent_news older_news recent_news = 
    let recent_deps = Image.image fst recent_news in 
    let retained_old_news = List.filter (
-     fun (dep,_) -> not(List.mem dep recent_deps)
+     fun (dep,st_change) -> (not(List.mem dep recent_deps))
+     &&(not(Status_change.is_short_lived st_change))
    ) older_news in 
    retained_old_news @ recent_news ;;
 
@@ -655,25 +670,29 @@ The "3" below are as follows :
 
 let main_front_end = Line_based_front_end.make 3 ;;
 
-let rec helper_for_qa_session dep_nbr user_was_always_correct_so_far questions =
+let signed_int_to_string i = let s= string_of_int i in if i>0 then "+"^s else s;;
+
+let rec helper_for_qa_session dep_nbr (user_was_always_correct_so_far,score_so_far) questions =
   match questions with
   | [] -> let _ = Line_based_front_end.ask main_front_end ~question:"\n Question finished. Press ENTER to go to next question." in 
           let _ = Line_based_front_end.empty_all main_front_end in 
-          user_was_always_correct_so_far
+          (user_was_always_correct_so_far,score_so_far)
   | (question_idx, dep_opt) :: rest ->
       let _ = Line_based_front_end.print_line main_front_end ~update_display:true ("Neighbor " ^ (string_of_int question_idx) ^ " : ") in
       let input_from_user = (flush stdout;read_line ()) in
       let (expected,full_answer) = (match dep_opt with None->("","_(none)") |Some dep ->(Departement.name dep,Departement.to_string dep)) in 
       let user_was_correct = (expand_abbreviations(Cull_string.trim_spaces input_from_user) = expected) in 
-      let feedback =(
+      let updated_score = (if user_was_correct then score_so_far+1 else score_so_far-1) in 
+      let partial_feedback =(
       if user_was_correct
       then (if dep_opt=None
             then " Correct (the answer is : none)."
-            else  "Correct : "^full_answer) 
-      else "Wrong, the correct answer is: " ^ expected ^ " ") in   
+            else  "Correct : "^full_answer^".") 
+      else "Wrong, the correct answer is: " ^ expected ^ ".") in  
+      let feedback = partial_feedback^ " Score : "^(signed_int_to_string updated_score) in  
       Line_based_front_end.print_string main_front_end ~update_display:true (input_from_user^" "^feedback);
       let _ = Line_based_front_end.set_content_at_paragraph main_front_end ~update_display:false 2 (Departements.partial_drawing dep_nbr question_idx) in  
-      helper_for_qa_session dep_nbr (user_was_always_correct_so_far && user_was_correct) rest  ;; 
+      helper_for_qa_session dep_nbr (user_was_always_correct_so_far && user_was_correct,updated_score) rest  ;; 
 
    
 let qa_session (w,dep) =
@@ -690,7 +709,7 @@ let qa_session (w,dep) =
   let announcement = (string_of_int w.timer) ^ " - " ^ "Current departement : " ^ (Departement.to_string dep) ^ 
   " [ " ^ pstatus ^ ", " ^ mstatus ^ " ]" in 
   let _ = Line_based_front_end.add_lines_to_paragraph main_front_end ~update_display:true 1 [announcement] in 
-  helper_for_qa_session  dep_nbr true (Int_range.index_everything (temp2@[None])) ;;
+  helper_for_qa_session  dep_nbr (true,w.correctness_rate) (Int_range.index_everything (temp2@[None])) ;;
 
 module World = struct 
 
@@ -708,6 +727,7 @@ module Crobj = struct
   let label_for_timer  = salt ^ "timer" ;;
   let label_for_news_archive  = salt ^ "news_archive" ;;
   let label_for_cursor_in_pseudorandom_list  = salt ^ "cursor_in_pseudorandom_list" ;;
+  let label_for_correctness_rate  = salt ^ "correctness_rate" ;;
   
   let of_concrete_object ccrt_obj = 
     let g=Concrete_object.get_record ccrt_obj in 
@@ -717,6 +737,7 @@ module Crobj = struct
     timer = Crobj_converter.int_of_concrete_object (g label_for_timer);
     news_archive = News_archive.Crobj.list_of_concrete_object(g label_for_news_archive);
     cursor_in_pseudorandom_list = Crobj_converter.int_of_concrete_object (g label_for_cursor_in_pseudorandom_list);
+    correctness_rate  = Crobj_converter.int_of_concrete_object (g label_for_correctness_rate);
    } ;;
   
   let to_concrete_object w = 
@@ -726,6 +747,7 @@ module Crobj = struct
      label_for_timer, Crobj_converter.int_to_concrete_object ( w.timer ) ;
      label_for_news_archive,News_archive.Crobj.list_to_concrete_object (w.news_archive) ;
      label_for_cursor_in_pseudorandom_list, Crobj_converter.int_to_concrete_object ( w.cursor_in_pseudorandom_list ) ;
+     label_for_correctness_rate, Crobj_converter.int_to_concrete_object ( w.correctness_rate ) ;
    ] in 
    Concrete_object_t.Record items ;;
   
@@ -749,6 +771,7 @@ let default_starter = {
     timer = 1;
     news_archive=[];
     cursor_in_pseudorandom_list=0;
+    correctness_rate=0;
    } ;;
 
 let main_ref = ref (try read() with _->default_starter) ;; 
@@ -758,7 +781,7 @@ let write () =
   let text = Crobj_parsing.unparse(Crobj.to_concrete_object (!main_ref)) in 
   Io.overwrite_with ap_for_persistent_storage text;;
 
-let react_to_visit w visit =
+let react_to_visit w visit new_score=
    let (new_manager,recent_news) = Status_manager.react_to_visit w.manager visit in 
    let retained_news = News_archive.react_to_recent_news w.news_archive recent_news in  
    let lines_for_retained_news = DepWithStatus.lines_for_several retained_news in 
@@ -768,13 +791,14 @@ let react_to_visit w visit =
     timer = w.timer + 1;
     news_archive = retained_news ;
     cursor_in_pseudorandom_list = w.cursor_in_pseudorandom_list;
+    correctness_rate=new_score;
    };;
 
 let update w =
    let (dep,newer_w) = next_departement w in 
-   let visit_was_successful = qa_session (newer_w,dep) in 
+   let (visit_was_successful,new_score) = qa_session (newer_w,dep) in 
    let visit = Vi(dep,visit_was_successful) in 
-   react_to_visit newer_w visit;;
+   react_to_visit newer_w visit new_score;;
 
 let update_main_ref () =
     let new_w = update (!main_ref) in 
