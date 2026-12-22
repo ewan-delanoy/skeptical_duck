@@ -27,7 +27,7 @@ module Snip16 = struct
 (*
 Pgfmath_environment.write Pgfmath_example.env_for_a ;;
 
-Pgfmath_environment.write Pgfmath_example.env_for_b ;; 
+Pgfmath_environment.write Pgfmath_example.env_for_r ;; 
 
 
 
@@ -566,16 +566,14 @@ end;;
 ************************************************************************************************************************)
 module Snip13 = struct 
 
-let text1 = rf "lib/Text_editing/Pgfmath_writer/pgfmath_example.ml" ;;
-
-let subtext1 = Lines_in_text.interval text1 171 184 ;;
-
-let subtext2 = Lines_in_text.interval text1 191 197 ;;
+let lowercase = "r" ;;
+let uppercase = String.uppercase_ascii lowercase ;; 
+let number_of_points = 43 ;;
 
 let atomic k =
    let sk=string_of_int k in 
-   ["    (VN\"xb"^sk^"\",Leaf   );";
-    "    (VN\"yb"^sk^"\",Leaf   );"
+   ["    (VN\"x"^lowercase^sk^"\",Leaf   );";
+    "    (VN\"y"^lowercase^sk^"\",Leaf   );"
    ];;
 
 let range i j =
@@ -583,19 +581,20 @@ let range i j =
     (String.concat "\n" (List.flatten(Int_range.scale atomic i j)))
    ^"\n\n\n";;
 
-let example_range = range 1 39 ;;
+let example_range = range 1 number_of_points ;;
 
 
 let atomic k =
    let sk=string_of_int k in 
-   "      (\"B"^sk^"\",(VN\"xb"^sk^"\",VN\"yb"^sk^"\"));";;
+   "      (\""^uppercase^sk^"\",(VN\"x"^lowercase^sk^"\",VN\"y"^lowercase^sk^"\"));";;
 
 let range i j =
    "\n\n\n"^
     (String.concat "\n" (Int_range.scale atomic i j))
    ^"\n\n\n";;
 
-let example_range = range 1 39 ;;
+let example_range = range 1 number_of_points ;;
+
 end;;
 
 (************************************************************************************************************************

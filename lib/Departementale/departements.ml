@@ -242,11 +242,17 @@ let rotating_neighbors =
 
 let abbreviations =
    (* distinguish Haute-Saône from Haute-Savoie *)
-   [("am", "Alpes-Maritimes"); ("br", "Bas-Rhin"); ("bs", "Bro-Spagn");
-   ("cm", "Charente-Maritime"); ("ds", "Deux-Sèvres"); ("ha", "Hautes-Alpes");
+   [("am", "Alpes-Maritimes"); 
+   ("bgq", "Belgique");
+   ("br", "Bas-Rhin"); ("bs", "Bro-Spagn");
+   ("cm", "Charente-Maritime"); 
+   ("dd", "Deutschland");
+   ("ds", "Deux-Sèvres"); ("ha", "Hautes-Alpes");
    ("hg", "Haute-Garonne"); ("hl", "Haute-Loire"); ("hm", "Haute-Marne");
    ("hp", "Hautes-Pyrénées"); ("hr", "Haut-Rhin"); ("hsn", "Haute-Saône");
-   ("hsv", "Haute-Savoie"); ("hv", "Haute-Vienne"); ("la", "Loire-Atlantique");
+   ("hsv", "Haute-Savoie"); ("hv", "Haute-Vienne"); 
+   ("it", "Italia");
+   ("la", "Loire-Atlantique");
    ("ma", "Mor Atlantel"); ("mk", "Mor Kreizdouarel");
    ("pa", "Pyrénées-Atlantiques"); ("po", "Pyrénées-Orientales");
    ("sm", "Seine-Maritime"); ("bdr", "Bouches-du-Rhône");
@@ -257,6 +263,7 @@ let abbreviations =
    ("mem", "Meurthe-et-Moselle"); ("pdc", "Pas-de-Calais");
    ("pdd", "Puy-de-Dôme"); ("sel", "Saône-et-Loire");
    ("sem", "Seine-et-Marne"); ("ssd", "Seine-Saint-Denis");
+   ("sz", "Suisse");
    ("tdb", "Territoire de Belfort"); ("teg", "Tarn-et-Garonne");
    ("vdm", "Val-de-Marne"); ("vdo", "Val-d'Oise");
    ("adhp", "Alpes-de-Haute-Provence")] ;;
@@ -266,6 +273,13 @@ let abbreviated_name k =
    match List_again.assoc_right_opt full_name abbreviations with 
    Some(aname) -> aname 
    | _ -> full_name ;;
+
+let possible_names k =
+     let full_name = List.assoc k indexed_names in 
+   match List_again.assoc_right_opt full_name abbreviations with 
+   Some(aname) -> [full_name;aname] 
+   | _ -> [full_name] ;;
+
 
 let data_for_rotated_drawing = 
   
@@ -287,15 +301,14 @@ let data_for_rotated_drawing =
   ("                     ", [ ("Somme", 1); ("Ardennes", 14) ]);
   ("             ", [ ("Oise", 1); ("Aisne", 7) ]);
   ("               ", [ ("sem", 5); ("Marne", 11) ]);
-  ("", [  ]);
  ]);
 
 
 
  (3,[
-  ("                 ", [ ("Cher", 6); ("Ni\195\168vre", 11) ]);
-  ("                ", [ ("Allier", 6); ("sel", 13) ]);
-  ("                ", [ ("Creuse", 1); ("pdd", 8); ("Loire", 12) ]);
+  ("                   ", [ ("Cher", 3); ("Ni\195\168vre", 8); ("sel", 17) ]);
+  (" ----         ----", [ ("Allier", 8) ]);
+  ("                   ", [ ("Creuse", 1); ("pdd", 9); ("Loire", 15) ]);
  ]);
 
 
@@ -341,7 +354,7 @@ let data_for_rotated_drawing =
  (9,[
   ("     ", [ ("hg", 1); ("hg", 4) ]);
   ("               ", [ ("hg", 1); ("Ari\195\168ge", 4); ("Aude", 12) ]);
-  ("           ", [ ("bs", 1); ("Andorra", 4); ("po", 12) ]);
+  ("               ", [ ("bs", 1); ("Andorra", 4); ("po", 12) ]);
  ]);
 
 
@@ -622,9 +635,9 @@ let data_for_rotated_drawing =
  (42,[
   ("           ", [ ("sel", 9) ]);
   ("                    ", [ ("Allier", 1); ("Rh\195\180ne", 15) ]);
-  ("            ", [ ("Loire", 8) ]);
+  ("                    ", [ ("Loire", 8); ("Rh\195\180ne", 15) ]);
   ("                    ", [ ("pdd", 1); ("Is\195\168re", 15) ]);
-  ("                     ", [ ("hl", 4); ("Ard\195\168che", 7) ]);
+  ("                           ", [ ("hl", 4); ("Ard\195\168che", 7); ("Is\195\168re", 22) ]);
  ]);
 
 
@@ -892,7 +905,7 @@ let data_for_rotated_drawing =
 
  (74,[
   ("              ", [ ("Ain", 1); ("hsv", 5); ("Suisse", 9) ]);
-  ("        ", [ ("Savoie", 3) ]);
+  ("               ", [ ("Savoie", 3); ("Italia", 10) ]);
  ]);
 
 
@@ -1085,9 +1098,10 @@ let stars = String.make 100 '*' ;;
 
 let partial_drawing dep_nbr k = 
     let neighbors_numbers = List.assoc dep_nbr rotating_neighbors in 
-    let neighbors = Image.image abbreviated_name neighbors_numbers in 
+    let kept_neighbors_numbers = dep_nbr::(List.take k neighbors_numbers) in 
+    let kept_names = List.flatten( Image.image possible_names kept_neighbors_numbers) in 
     let tester = (fun (nei_name,_idx)->
-       (List_again.index_of_in nei_name neighbors)<=k  
+       List.mem nei_name kept_names
     ) in 
     let original_data = get_data_for_rotated_drawing dep_nbr  in 
     let adapted_data = Image.image (fun (line,all_modifiers)->

@@ -156,6 +156,13 @@ let empty_one lname rcvr= {
     paths = [] ; 
 } ;; 
 
+let str_order = Total_ordering.lex_for_strings ;;
+let str_fold_merge = Ordered.fold_merge str_order ;;
+let str_forget_order = Ordered.to_list ;;
+let str_insert = Ordered.insert str_order ;;
+let str_singleton = Ordered.singleton ;;
+let str_sort = Ordered.sort str_order ;;
+
 let get_value env vn = 
     match List.assoc_opt vn env.values with 
        None -> raise(Unassigned_variables [vn])
@@ -309,18 +316,43 @@ let write_move = function
    To_point(pt_name) -> "("^pt_name^")"
    |Along_arc(arc_name) -> "\\"^arc_name  ;;
     
-let write_path (path_description,path) = 
+let preamble_for_point pt_name = 
+   "\\draw ("^pt_name^") node {$\\bullet$};";;
+
+let nonempty_path_preamble points =
+     (String.concat "\n" (Image.image preamble_for_point points)) ^ "\n" ;; 
+
+let points_inside_move arcs = function 
+   To_point(pt_name) -> str_sort [pt_name]
+   |Along_arc(arc_name) -> 
+      let (UA((pt1,pt2,pt3),_)) = List.assoc arc_name arcs in 
+      str_sort [pt1;pt2;pt3]
+   ;;
+
+let points_inside_moves arcs moves =
+     str_fold_merge (Image.image (points_inside_move arcs) moves) ;; 
+
+let points_inside_path arcs path =
+     str_forget_order(str_insert path.starting_point (points_inside_moves arcs path.moves)) ;;
+
+let path_preamble arcs path = 
+    if path.color =None
+    then ""
+    else nonempty_path_preamble (points_inside_path arcs path) ;;
+
+let write_path arcs (path_description,path) = 
     let color_slot = (match path.color with None->"" |Some color->"["^color^"]") in
     "% "^path_description^"\n"
+    ^(path_preamble arcs path)
     ^"\\filldraw"^color_slot^" ("^path.starting_point^") -- "
     ^(String.concat " -- " (Image.image write_move path.moves))^" ;" ;;
 
-let write_paths l =
-    String.concat "\n" (List.rev_map write_path l) ;; 
+let write_paths arcs l =
+    String.concat "\n" (List.rev_map (write_path arcs) l) ;; 
     
 
 let write_environment env = String.concat "\n\n\n"
-    ["";(write_value_definitions env.values);(write_points env.points);(write_arcs env.arcs);(write_paths env.paths);""]    ;;
+    ["";(write_value_definitions env.values);(write_points env.points);(write_arcs env.arcs);(write_paths env.arcs env.paths);""]    ;;
 
 let write env =
     let text = write_environment env 

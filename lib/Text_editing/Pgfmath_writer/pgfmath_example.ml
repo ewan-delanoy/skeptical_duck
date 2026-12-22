@@ -216,11 +216,153 @@ let env_for_b = Pgfmath_environment.constructor
    ];;   
 
 
+let env_for_r = Pgfmath_environment.constructor 
+   "R"
+   ap 
+   [
+    (VN"xr1",Leaf 0.5  );
+    (VN"yr1",Leaf 11.6  );
+    (VN"xr2",Leaf 3.8  );
+    (VN"xr3",Leaf 5.8  );
+    (VN"xr4",Leaf 1.9  );
+    (VN"yr4",Leaf 11.2  );
+    (VN"xr5",Leaf 2.5  );
+    (VN"xr6",Leaf 4.0  );
+    (VN"xr8",Leaf 5.4  );
+    (VN"xr9",Leaf 6.2  );
+    (VN"xr10",Leaf 7.0 );
+    (VN"yr10",Leaf 8.4  );
+    (VN"xr11",Leaf 7.4  );
+    (VN"xr12",Leaf 8.1  );
+    (VN"xr13",Leaf 8.8  );
+    (VN"yr14",Leaf 5.8   );
+    (VN"xr16",Leaf 6.7  );
+    (VN"yr16",Leaf 6.0  );
+    (VN"xr17",Leaf 6.85  );
+    (VN"yr17",Leaf 5.6  );
+    (VN"xr18",Leaf 7.2  );
+    (VN"yr18",Leaf 5.4  );
+    (VN"xr19",Leaf 7.4  );
+    (VN"yr19",Leaf 5.1  );
+    (VN"xr22",Leaf 6.1  );
+    (VN"xr23",Leaf 6.5  );
+    (VN"xr24",Leaf 9.2  );
+    (VN"yr24",Leaf 1.0  );
+    (VN"xr25",Leaf 10.0  );
+    (VN"xr26",Leaf 1.8  );
+    (VN"yr26",Leaf 0.6  );
+    (VN"xr30",Leaf 9.8  );
+    (VN"yr30",Leaf 0.4  );
+    (VN"xr31",Leaf 10.5  );
+    (VN"yr31",Leaf 0.5  );
+    (VN"xr32",Leaf 0.5  );
+    (VN"yr32",Leaf 0.0  );
+    (VN"xr35",Leaf 5.6  );
+    (VN"xr36",Leaf 9.4  );
+    (VN"xr37",Leaf 11.4  );
+    (VN"xr40",Leaf 9.0  );
+    (VN"yr40",Leaf 0.8  );
+    (VN"xr41",Leaf 8.6  );
+    (VN"yr41",Leaf 0.5  );
+    (VN"xr42",Leaf 9.4  );
+    (VN"xr43",Leaf 8.9  );
+    (VN"yr43",Leaf 0.1  );
+
+   ]
+   [
+      
+      ("R1",(VN"xr1",VN"yr1"));
+      ("R2",(VN"xr2",VN"yr1"));
+      ("R3",(VN"xr3",VN"yr1"));
+      ("R4",(VN"xr4",VN"yr4"));
+      ("R5",(VN"xr5",VN"yr4"));
+      ("R6",(VN"xr6",VN"yr4"));
+      ("R7",(VN"xr2",VN"yr4"));
+      ("R8",(VN"xr8",VN"yr4"));
+      ("R9",(VN"xr9",VN"yr4"));
+      ("R10",(VN"xr10",VN"yr10"));
+      ("R11",(VN"xr11",VN"yr10"));
+      ("R12",(VN"xr12",VN"yr10"));
+      ("R13",(VN"xr13",VN"yr10"));
+      ("R14",(VN"xr2",VN"yr14"));
+      ("R15",(VN"xr8",VN"yr14"));
+      ("R16",(VN"xr16",VN"yr16"));
+      ("R17",(VN"xr17",VN"yr17"));
+      ("R18",(VN"xr18",VN"yr18"));
+      ("R19",(VN"xr19",VN"yr19"));
+      ("R20",(VN"xr2",VN"yr19"));
+      ("R21",(VN"xr8",VN"yr19"));
+      ("R22",(VN"xr22",VN"yr19"));
+      ("R23",(VN"xr23",VN"yr19"));
+      ("R24",(VN"xr24",VN"yr24"));
+      ("R25",(VN"xr25",VN"yr24"));
+      ("R26",(VN"xr26",VN"yr26"));
+      ("R27",(VN"xr5",VN"yr26"));
+      ("R28",(VN"xr6",VN"yr26"));
+      ("R29",(VN"xr2",VN"yr26"));
+      ("R30",(VN"xr30",VN"yr30"));
+      ("R31",(VN"xr31",VN"yr31"));
+      ("R32",(VN"xr32",VN"yr32"));
+      ("R33",(VN"xr5",VN"yr32"));
+      ("R34",(VN"xr6",VN"yr32"));
+      ("R35",(VN"xr35",VN"yr32"));
+      ("R36",(VN"xr36",VN"yr32"));
+      ("R37",(VN"xr37",VN"yr32"));
+      ("R38",(VN"xr5",VN"yr1"));
+      ("R39",(VN"xr6",VN"yr1"));
+      ("R40",(VN"xr40",VN"yr40"));
+      ("R41",(VN"xr41",VN"yr41"));
+      ("R42",(VN"xr42",VN"yr41"));
+      ("R43",(VN"xr43",VN"yr43"));
+      
+
+   ] 
+   [
+     
+     ("leftArcInLeftUpperLune",("R15","R10","R8"));
+     ("rightArcInLeftUpperLune",("R9","R11","R16"));
+     ("leftArcInRightUpperLune",("R16","R12","R9"));
+     ("rightArcInRightUpperLune",("R3","R13","R17"));
+
+     ("lowerFootOnThinLeg",("R41","R43","R36"));
+     ("upperFootOnThinLeg",("R40","R42","R30"));
+
+     ("lowerFootOnThickLeg",("R24","R30","R37"));
+     ("upperFootOnThickLeg",("R25","R31","R37"));
+     
+   ]
+ [
+      
+      ("Left hinge","R1",["(p)R38";"(p)R33";"(p)R32";"(p)R26";"(p)R4"],"");
+      ("Lower inter-hinge","R28",["(p)R27";"(p)R33";"(p)R34"],"");
+      ("Upper inter-hinge","R5",["(p)R6";"(p)R39";"(p)R38"],"");
+      ("Middle hinge","R2",["(p)R29";"(p)R35";"(p)R34";"(p)R39"],"");
+      ("Upper plank","R2",["(p)R3";"(p)R8";"(p)R7"],"");
+      ("Middle plank","R14",["(p)R15";"(p)R21";"(p)R20"],"");
+      
+      (*
+      ("Left upper lune","R18",["(a)leftArcInLeftUpperLune";"(p)R11";"(p)R12";"(a)rightArcInLeftUpperLune";"(p)R19";"(p)R18"],"");
+      ("Right upper lune","R19",["(a)leftArcInRightUpperLune";"(p)R12";"(p)R5";"(a)rightArcInRightUpperLune";"(p)R20";"(p)R19"],"");
+      ("Left lower lune","R40",["(p)R32";"(a)leftArcInLeftLowerLune";"(p)R22";"(p)R23";"(a)rightArcInLeftLowerLune";"(p)R42";"(p)R43"],"");
+      ("Right lower lune","R33",["(a)leftArcInRightLowerLune";"(p)R24";"(a)rightArcInRightLowerLune";"(p)R39";"(p)R33"],"");
+      *)
+   ];;   
+
+
+
 let env_for_nl = Pgfmath_environment.constructor 
    ""
    ap 
+   (* variables*)
    [
    ]
+   (* points *)
+   [
+   ] 
+   (* arcs *)
+   [
+   ]
+   (* paths *)
    [
    ] ;;
 
