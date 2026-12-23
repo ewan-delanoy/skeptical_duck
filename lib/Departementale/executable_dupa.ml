@@ -410,11 +410,11 @@ let is_reportable = function
 
 let is_short_lived = function 
    Visitability_closer(_)
-  |Visitability_reached -> true
+  |Visitability_reached 
+  |Mastery_only(Mastery_reached)-> true
   |Lost_everything
   |Familiarity_only(Familiarity_reached)
   |Familiarity_only(Familiarity_closer(_))
-  |Mastery_only(Mastery_reached)
   |Mastery_only(Mastery_closer(_))
   |Combined_change (Familiarity_reached,Mastery_reached) 
   |Combined_change (Familiarity_reached,Mastery_closer(_)) 

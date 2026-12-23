@@ -549,9 +549,14 @@ let data_for_rotated_drawing =
 
 
  (33,[
-  ("         ", [ ("cm", 7) ]);
-  ("                    ", [ ("ma", 1); ("Gironde", 5); ("Dordogne", 13) ]);
-  ("               ", [ ("ma", 1); ("Landes", 5); ("leg", 13) ]);
+  ("        ", [ ("ma", 1); ("cm", 7) ]);
+  ("                    ", [ ("ma", 1); ("Dordogne", 13) ]);
+  ("            ", [ ("ma", 1); ("Gironde", 5) ]);
+  ("               ", [ ("ma", 1); ("leg", 13) ]);
+  ("            ", [ ("ma", 1); ("Landes", 5) ]);
+  ("", [  ]);
+  ("", [  ]);
+  ("", [  ]);
  ]);
 
 
@@ -725,9 +730,10 @@ let data_for_rotated_drawing =
 
 
  (53,[
-  ("             ", [ ("Manche", 3); ("Orne", 10) ]);
+  ("            ", [ ("Manche", 2); ("Orne", 9) ]);
   ("                  ", [ ("iev", 1); ("Mayenne", 5); ("Sarthe", 13) ]);
-  ("         ", [ ("mel", 7) ]);
+  ("                 ", [ ("mel", 3); ("mel", 7); ("mel", 11); ("mel", 15) ]);
+  ("", [  ]);
  ]);
 
 
@@ -842,9 +848,9 @@ let data_for_rotated_drawing =
 
 
  (67,[
-  ("                      ", [ ("Moselle", 1); ("Deutschland", 12) ]);
-  ("                       ", [ ("mem", 1); ("br", 9); ("Deutschland", 12) ]);
-  ("                      ", [ ("Vosges", 1); ("hr", 9); ("Deutschland", 12) ]);
+  ("                      ", [ ("Moselle", 4); ("Deutschland", 12) ]);
+  ("                          ", [ ("mem", 1); ("br", 12); ("Deutschland", 15) ]);
+  ("                         ", [ ("Vosges", 4); ("hr", 12); ("Deutschland", 15) ]);
  ]);
 
 
@@ -904,7 +910,8 @@ let data_for_rotated_drawing =
 
 
  (74,[
-  ("              ", [ ("Ain", 1); ("hsv", 5); ("Suisse", 9) ]);
+  ("                ", [ ("Suisse", 4); ("Suisse", 11) ]);
+  ("                ", [ ("Ain", 1); ("hsv", 5); ("Suisse", 11) ]);
   ("               ", [ ("Savoie", 3); ("Italia", 10) ]);
  ]);
 
@@ -1164,13 +1171,20 @@ let order_on_final_pairs =
     ( int * (string * (string * int) list) list) Total_ordering_t.t
   );;
 
+let remove_silly_pairs_at_the_beginning l = 
+   List.drop_while (fun pair->pair=("",[])) l ;;
+
+let remove_silly_pairs_at_the_end l = 
+   List.rev (remove_silly_pairs_at_the_beginning(List.rev l)) ;;     
+
 let compute_and_register_new_data_for_departement departement_nbr = 
   let drawing1 = Io.read_whole_file (Absolute_path.of_string "nonml_files/nongithubbed_nonml_files/drawing.txt")  in 
   let lines1 = Lines_in_text.lines drawing1 in 
   let decomposed_lines1 = Image.image Strung.extract_words_from_line lines1 in 
+  let decomposed_lines2 = remove_silly_pairs_at_the_end decomposed_lines1 in 
   let new_data = Image.image (fun pair->
     if (fst pair)=departement_nbr 
-    then (departement_nbr,decomposed_lines1)
+    then (departement_nbr,decomposed_lines2)
     else pair) data_for_rotated_drawing in 
     let ordered_new_data = Ordered.to_list (Ordered.sort order_on_final_pairs new_data) in 
   write_final_pairs_list ordered_new_data 
