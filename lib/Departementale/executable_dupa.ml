@@ -683,12 +683,13 @@ let rec helper_for_qa_session dep_nbr (user_was_always_correct_so_far,score_so_f
       let (expected,full_answer) = (match dep_opt with None->("","_(none)") |Some dep ->(Departement.name dep,Departement.to_string dep)) in 
       let user_was_correct = (expand_abbreviations(Cull_string.trim_spaces input_from_user) = expected) in 
       let updated_score = (if user_was_correct then score_so_far+1 else score_so_far-1) in 
+      let correct_answer = (if expected="" then "(nothing)" else expected) in 
       let partial_feedback =(
       if user_was_correct
       then (if dep_opt=None
             then " Correct (the answer is : none)."
             else  "Correct : "^full_answer^".") 
-      else "Wrong, the correct answer is: " ^ expected ^ ".") in  
+      else "Wrong, the correct answer is: " ^ correct_answer ^ ".") in  
       let feedback = partial_feedback^ " Score : "^(signed_int_to_string updated_score) in  
       Line_based_front_end.print_string main_front_end ~update_display:true (input_from_user^" "^feedback);
       let _ = Line_based_front_end.set_content_at_paragraph main_front_end ~update_display:false 2 (Departements.partial_drawing dep_nbr question_idx) in  

@@ -766,9 +766,9 @@ let data_for_rotated_drawing =
 
 
  (57,[
-  ("                          ", [ ("Luxembourg", 1); ("Deutschland", 16) ]);
-  ("                  ", [ ("mem", 4); ("Moselle", 11) ]);
-  ("                  ", [ ("mem", 11); ("br", 17) ]);
+  ("                        ", [ ("Luxembourg", 3); ("Deutschland", 14) ]);
+  ("             -----------", [ ("mem", 1); ("Moselle", 6) ]);
+  ("                ", [ ("mem", 1); ("mem", 8); ("br", 15) ]);
  ]);
 
 
@@ -1051,9 +1051,9 @@ let data_for_rotated_drawing =
 
 
  (91,[
-  ("                ", [ ("hds", 10); ("vdm", 14) ]);
+  ("                ", [ ("Yvelines", 1); ("hds", 10); ("vdm", 14) ]);
   ("                    ", [ ("Yvelines", 1); ("Essonne", 10); ("sem", 18) ]);
-  ("               ", [ ("eel", 6); ("Loiret", 10) ]);
+  ("                    ", [ ("eel", 6); ("Loiret", 10); ("sem", 18) ]);
  ]);
 
 

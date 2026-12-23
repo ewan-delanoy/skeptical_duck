@@ -245,13 +245,13 @@ let env_for_r = Pgfmath_environment.constructor
     (VN"xr19",Leaf 7.4  );
     (VN"yr19",Leaf 5.1  );
     (VN"xr22",Leaf 6.1  );
-    (VN"xr23",Leaf 6.5  );
-    (VN"xr24",Leaf 9.2  );
+    (VN"xr23",Leaf 6.7  );
+    (VN"xr24",Leaf 9.4  );
     (VN"yr24",Leaf 1.0  );
     (VN"xr25",Leaf 10.0  );
     (VN"xr26",Leaf 1.8  );
     (VN"yr26",Leaf 0.6  );
-    (VN"xr30",Leaf 9.8  );
+    (VN"xr30",Leaf 10.0  );
     (VN"yr30",Leaf 0.4  );
     (VN"xr31",Leaf 10.5  );
     (VN"yr31",Leaf 0.5  );
@@ -319,15 +319,16 @@ let env_for_r = Pgfmath_environment.constructor
    ] 
    [
      
-     ("leftArcInLeftUpperLune",("R15","R10","R8"));
-     ("rightArcInLeftUpperLune",("R9","R11","R16"));
-     ("leftArcInRightUpperLune",("R16","R12","R9"));
-     ("rightArcInRightUpperLune",("R3","R13","R17"));
+     ("leftArcInLeftLune",("R15","R10","R8"));
+     ("rightArcInLeftLune",("R9","R11","R16"));
+     ("leftArcInRightLune",("R16","R12","R9"));
+     ("rightArcInRightLune",("R3","R13","R17"));
 
-     ("lowerFootOnThinLeg",("R41","R43","R36"));
+     ("lowerFootOnThinLeg",("R36","R43","R41"));
      ("upperFootOnThinLeg",("R40","R42","R30"));
 
-     ("lowerFootOnThickLeg",("R24","R30","R37"));
+     ("shoulderOnThickLeg",("R17","R18","R19"));
+     ("lowerFootOnThickLeg",("R37","R30","R24"));
      ("upperFootOnThickLeg",("R25","R31","R37"));
      
    ]
@@ -340,13 +341,15 @@ let env_for_r = Pgfmath_environment.constructor
       ("Upper plank","R2",["(p)R3";"(p)R8";"(p)R7"],"");
       ("Middle plank","R14",["(p)R15";"(p)R21";"(p)R20"],"");
       
-      (*
-      ("Left upper lune","R18",["(a)leftArcInLeftUpperLune";"(p)R11";"(p)R12";"(a)rightArcInLeftUpperLune";"(p)R19";"(p)R18"],"");
-      ("Right upper lune","R19",["(a)leftArcInRightUpperLune";"(p)R12";"(p)R5";"(a)rightArcInRightUpperLune";"(p)R20";"(p)R19"],"");
-      ("Left lower lune","R40",["(p)R32";"(a)leftArcInLeftLowerLune";"(p)R22";"(p)R23";"(a)rightArcInLeftLowerLune";"(p)R42";"(p)R43"],"");
-      ("Right lower lune","R33",["(a)leftArcInRightLowerLune";"(p)R24";"(a)rightArcInRightLowerLune";"(p)R39";"(p)R33"],"");
-      *)
+      ("Thick leg","R15",["(a)shoulderOnThickLeg";"(p)R19";"(p)R25";"(a)upperFootOnThickLeg";"(p)R37";
+      "(a)lowerFootOnThickLeg";"(p)R24";"(p)R23";"(p)R22";"(p)R21";"(p)R15"],"");
+      ("Thin leg","R21",["(p)R22";"(p)R40";"(a)upperFootOnThinLeg";"(p)R30";"(p)R37";"(p)R36";"(a)lowerFootOnThinLeg";"(p)R41";
+      "(p)R21"],"");
+      ("Left lune","R15",["(a)leftArcInLeftLune";"(p)R8";"(p)R3";"(p)R9";"(a)rightArcInLeftLune";"(p)R16";"(p)R15"],"");
+      ("Right lune","R16",["(a)leftArcInRightLune";"(p)R9";"(p)R3";"(a)rightArcInRightLune";"(p)R17";"(p)R15";"(p)R16"],""); 
+
    ];;   
+
 
 
 

@@ -177,6 +177,15 @@ let get_two_values env vn1 vn2 =
     let vals = Image.image  (fun (_vn,opt)->snd(Option.get opt)) opts in 
     (List.nth vals 0,List.nth vals 1) ;;
 
+let get_three_values env vn1 vn2 vn3 = 
+    let opts = Image.image (fun vn->(vn,List.assoc_opt vn env.values)) [vn1;vn2;vn3] in 
+    let bad_opts = List.filter_map (fun (vn,opt)->if opt=None then Some vn else None) opts in
+    if bad_opts<>[]
+    then raise(Unassigned_variables bad_opts)
+    else
+    let vals = Image.image  (fun (_vn,opt)->snd(Option.get opt)) opts in 
+    (List.nth vals 0,List.nth vals 1,List.nth vals 2) ;;
+
 let get_several_values env lv = 
     let opts = Image.image (fun vn->(vn,List.assoc_opt vn env.values)) lv in 
     let bad_opts = List.filter_map (fun (vn,opt)->if opt=None then Some vn else None) opts in
@@ -201,7 +210,15 @@ let new_value  env defn = match defn with
    |Dot(lamb,vn) -> 
        let fl = get_value env vn in 
         lamb *. fl
-      ;;
+   |OrdinateOnNonhorizontalLine((vn_xa,vn_ya),(vn_xb,vn_yb),vn_x) ->
+     let xa = get_value env vn_xa and ya = get_value env vn_ya 
+     and xb = get_value env vn_xb and yb = get_value env vn_yb
+     and x = get_value env vn_x in 
+     let rate = (yb-.ya)/.(xb-.xa) in 
+     rate*.(x-.xa)+.ya    
+   |CompleteParallelogram(vn1,vn2,vn3) ->
+     let (t1,t2,t3) = get_three_values env vn1 vn2 vn3 in 
+     t1+.(t3-.t2);;
 
 let add_value_definition env (vn,vdefn) =
     let new_val = new_value env vdefn  in
@@ -272,7 +289,16 @@ let write_value_defn  defn = match defn with
     Leaf(fl) -> write_float fl
    |Sum lv -> String.concat "+" (Image.image write_variable_name lv) 
    |Substract(vn1,vn2) -> (write_variable_name vn1) ^ "-" ^ (write_variable_name vn2)
-   |Dot(lamb,vn) -> (write_float lamb) ^ "*" ^ (write_variable_name vn);;
+   |Dot(lamb,vn) -> (write_float lamb) ^ "*" ^ (write_variable_name vn)
+   |OrdinateOnNonhorizontalLine((vn_xa,vn_ya),(vn_xb,vn_yb),vn_x) ->
+     let xa = write_variable_name vn_xa and ya = write_variable_name vn_ya 
+     and xb = write_variable_name vn_xb and yb = write_variable_name vn_yb
+     and x = write_variable_name vn_x in 
+     let rate = "(("^yb^"-"^ya^")/"^"("^xb^"-"^xa^"))"  in 
+     rate^" * (" ^ x ^ " - " ^ xa ^ ") + " ^ya^ ")"    
+   |CompleteParallelogram(vn1,vn2,vn3) ->
+    (write_variable_name vn1) ^ " + ( " ^ (write_variable_name vn3) ^ "-" ^ (write_variable_name vn2) ^ ")"
+   ;;
 
 let pgfmath_prelude (VN vn) =
     if has_a_digit(VN vn)
