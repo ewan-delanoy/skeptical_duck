@@ -11,7 +11,7 @@ type variable_definition =
    |Sum of variable_name list 
    |Substract of variable_name * variable_name
    |Dot of float * variable_name 
-   |OrdinateOnNonhorizontalLine of (variable_name * variable_name) * (variable_name * variable_name) * variable_name
+   |AbscissaOnNonhorizontalLine of (variable_name * variable_name) * (variable_name * variable_name) * variable_name
    |CompleteParallelogram of variable_name * variable_name * variable_name ;;
 
 type mover_in_path = To_point of string |Along_arc of string;;

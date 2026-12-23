@@ -2,6 +2,22 @@ open Skeptical_duck_lib ;;
 open Needed_values ;;
 
 (************************************************************************************************************************
+ Entry 18 :    Transfer large paragraph of one file to another
+************************************************************************************************************************)
+module Snip18 = struct 
+
+let initial_text = Needed_values.rf "lib/Text_editing/Pgfmath_writer/pgfmath_example.ml";;
+
+let excerpt = Lines_in_text.interval initial_text 12 202 ;;
+
+let file_to_be_enlarged = Absolute_path.of_string "lib/Text_editing/Pgfmath_writer/pgfmath_collected_examples.ml";;
+
+let act k = Lines_in_text.insert_after_line_inside_file 
+  file_to_be_enlarged ~line_number:k ~inserted_snippet:excerpt ;;  
+
+end;;
+
+(************************************************************************************************************************
  Entry 17 :    Replacement for read_line in debugging mode
 ************************************************************************************************************************)
 module Snip17 = struct 
@@ -19,6 +35,7 @@ end;;
 (************************************************************************************************************************
  Entry 16 : Debugging session for Executable_dupa
 ************************************************************************************************************************)
+module Snip16 = struct 
 
 (*
 
@@ -27,7 +44,7 @@ module Snip16 = struct
 (*
 Pgfmath_environment.write Pgfmath_example.env_for_a ;;
 
-Pgfmath_environment.write Pgfmath_example.env_for_r ;; 
+Pgfmath_environment.write Pgfmath_example.env_for_ir ;; 
 
 
 
@@ -338,6 +355,8 @@ end;;
 
 *)
 
+end;;
+
 (************************************************************************************************************************
  Entry 15 : Create and store a pseudo-random list
 ************************************************************************************************************************)
@@ -566,9 +585,9 @@ end;;
 ************************************************************************************************************************)
 module Snip13 = struct 
 
-let lowercase = "r" ;;
+let lowercase = "ir" ;;
 let uppercase = String.uppercase_ascii lowercase ;; 
-let number_of_points = 43 ;;
+let number_of_points = 53 ;;
 
 let atomic k =
    let sk=string_of_int k in 
@@ -583,6 +602,7 @@ let range i j =
 
 let example_range = range 1 number_of_points ;;
 
+Basic.display_message example_range ;;
 
 let atomic k =
    let sk=string_of_int k in 
