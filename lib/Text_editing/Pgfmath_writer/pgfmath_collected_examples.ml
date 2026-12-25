@@ -9,7 +9,7 @@ open Pgfmath_types ;;
 let ap = Absolute_path.of_string "~/Teuliou/LaTeX/Skeudennou_gant_Tikz/Brouilhedou/Lizherennou/lizherenneg.tex" ;;
 
 
-let env_for_b = Pgfmath_environment.other_constructor 
+let env_for_b = Pgfmath_environment.constructor 
 {
    name_of_letter = "B" ;
    recipient = ap ;
@@ -142,7 +142,7 @@ let env_for_b = Pgfmath_environment.other_constructor
    
   
 
-let env_for_r = Pgfmath_environment.other_constructor
+let env_for_r = Pgfmath_environment.constructor
    {
       name_of_letter = "R";
       recipient = ap;
@@ -281,7 +281,7 @@ let env_for_r = Pgfmath_environment.other_constructor
    };;   
 
 
-let env_for_ir = Pgfmath_environment.other_constructor 
+let env_for_ir = Pgfmath_environment.constructor 
    {
       name_of_letter = "IR";
       recipient = ap;
@@ -471,7 +471,7 @@ let env_for_ir = Pgfmath_environment.other_constructor
    } ;;
 
 let all = [env_for_b;env_for_r;env_for_ir] ;;
-let env_for_nl = Pgfmath_environment.other_constructor 
+let env_for_nl = Pgfmath_environment.constructor 
    {
       name_of_letter = "";
       recipient = ap;

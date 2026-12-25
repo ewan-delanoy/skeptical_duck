@@ -13,15 +13,7 @@ module type INTERFACE = sig
 
 type t     
 
-val constructor :
-      string -> Absolute_path.t ->
-      (variable_name * variable_definition) list ->
-      (string*(variable_name * variable_name)) list  ->
-      (string*(string*string*string)) list  ->
-      (string*string*(string list)*string) list  ->  
-      t
-
-val other_constructor : constructor_argument -> t
+val constructor : constructor_argument -> t
 
 
 val write : t -> unit       
@@ -263,15 +255,8 @@ let add_path env (path_description,starter,path_contents,scolor) =
     };;
 
 let add_paths env paths = List.fold_left add_path env paths ;;
-
-let constructor lname rcvr value_defns points arcs paths = 
-    let env1 = add_value_definitions (empty_one lname rcvr) value_defns in 
-    let env2 = add_points env1 points in 
-    let env3=  add_arcs env2 arcs in 
-    add_paths env3 paths;;
-
     
-let other_constructor arg = 
+let constructor arg = 
     let env1 = add_value_definitions (empty_one arg.name_of_letter arg.recipient) arg.value_definitions in 
     let env2 = add_points env1 arg.pooints in 
     let env3=  add_arcs env2 arg.aarcs in 
