@@ -253,6 +253,7 @@ let abbreviations =
    ("hsv", "Haute-Savoie"); ("hv", "Haute-Vienne"); 
    ("it", "Italia");
    ("la", "Loire-Atlantique");
+   ("lxbg", "Luxembourg");
    ("ma", "Mor Atlantel"); ("mk", "Mor Kreizdouarel");
    ("pa", "Pyrénées-Atlantiques"); ("po", "Pyrénées-Orientales");
    ("sm", "Seine-Maritime"); ("bdr", "Bouches-du-Rhône");
@@ -799,9 +800,8 @@ let data_for_rotated_drawing =
 
  (61,[
   ("                    ", [ ("Manche", 1); ("Calvados", 8); ("Eure", 17) ]);
-  ("                   ", [ ("Orne", 8); ("eel", 17) ]);
-  ("                   ", [ ("Mayenne", 1); ("Sarthe", 9); ("eel", 17) ]);
-  ("", [  ]);
+  ("                 -----", [ ("Manche", 1); ("Orne", 8); ("Orne", 13) ]);
+  ("                      ", [ ("Mayenne", 4); ("Sarthe", 12); ("eel", 20) ]);
  ]);
 
 
@@ -815,10 +815,10 @@ let data_for_rotated_drawing =
 
  (63,[
   ("             ", [ ("Allier", 8) ]);
-  ("                    ", [ ("Creuse", 1); ("Loire", 16) ]);
-  ("            ", [ ("pdd", 10) ]);
-  ("                  ", [ ("Corr\195\168ze", 1); ("Cantal", 10); ("hl", 17) ]);
-  ("", [  ]);
+  ("                 ", [ ("Creuse", 1); ("pdd", 9); ("Loire", 13) ]);
+  ("-------          ", [ ("pdd", 9); ("Loire", 13) ]);
+  ("                  ", [ ("Corr\195\168ze", 1); ("pdd", 10); ("Loire", 14) ]);
+  ("             ", [ ("Cantal", 5); ("hl", 12) ]);
  ]);
 
 
@@ -882,11 +882,11 @@ let data_for_rotated_drawing =
 
 
  (71,[
-  ("          ", [ ("cdo", 8) ]);
-  ("       ", [ ("Ni\195\168vre", 1) ]);
-  ("                 ", [ ("sel", 8); ("Jura", 14) ]);
-  ("               ", [ ("Allier", 1); ("Ain", 13) ]);
-  ("            ", [ ("Loire", 1); ("Rh\195\180ne", 7) ]);
+  ("            ", [ ("cdo", 10) ]);
+  ("                    ", [ ("Ni\195\168vre", 1); ("sel", 9); ("sel", 13); ("Jura", 17) ]);
+  ("------             ", [ ("sel", 8); ("sel", 12); ("Jura", 16) ]);
+  ("                   ", [ ("Allier", 1); ("sel", 8); ("sel", 12); ("Jura", 16) ]);
+  ("                ", [ ("Loire", 1); ("Rh\195\180ne", 7); ("Ain", 14) ]);
  ]);
 
 
