@@ -14,7 +14,7 @@ module type INTERFACE = sig
 type t     
 
 val constructor : constructor_argument -> t
-
+val alternative_constructor : constructor_alternative_argument -> t
 
 val write : t -> unit       
 
@@ -262,6 +262,19 @@ let constructor arg =
     let env3=  add_arcs env2 arg.aarcs in 
     add_paths env3 arg.paaths;;
 
+let xy_to_string = function X->"x"  | Y -> "y" ;; 
+
+let alternative_constructor arg = 
+    let lowercase_name = String.lowercase_ascii arg.alt_name_of_letter in 
+    let val_defns = Image.image (fun ((xy,k),defn)->
+     (VN((xy_to_string xy)^lowercase_name^(string_of_int k)),defn)    
+    ) arg.alt_value_definitions in 
+    let env1 = add_value_definitions (empty_one arg.alt_name_of_letter arg.alt_recipient) val_defns in 
+    let env2 = add_points env1 arg.alt_pooints in 
+    let env3=  add_arcs env2 arg.alt_aarcs in 
+    add_paths env3 arg.alt_paaths;;
+
+VN"xir5"
 
 let has_a_digit (VN vn) = String.exists(fun c->let i=int_of_char c in (48<=i)&&(i<=57)) vn ;;     
 
