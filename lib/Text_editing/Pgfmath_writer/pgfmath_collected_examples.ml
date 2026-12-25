@@ -9,9 +9,11 @@ open Pgfmath_types ;;
 let ap = Absolute_path.of_string "~/Teuliou/LaTeX/Skeudennou_gant_Tikz/Brouilhedou/Lizherennou/lizherenneg.tex" ;;
 
 
-let env_for_b = Pgfmath_environment.constructor 
-   "B"
-   ap 
+let env_for_b = Pgfmath_environment.other_constructor 
+{
+   name_of_letter = "B" ;
+   recipient = ap ;
+   value_definitions =
    [
     (VN"xb1",Leaf 1.8  );
     (VN"yb1",Leaf 11.  );
@@ -61,8 +63,9 @@ let env_for_b = Pgfmath_environment.constructor
     (VN"xb39",Leaf 8.  );
     (VN"xb42",Leaf 7.2  );
 
-   ]
-   [
+   ];
+   pooints = 
+    [
       ("B1",(VN"xb1",VN"yb1"));
       ("B2",(VN"xb2",VN"yb1"));
       ("B3",(VN"xb3",VN"yb1"));
@@ -107,8 +110,9 @@ let env_for_b = Pgfmath_environment.constructor
       ("B42",(VN"xb42",VN"yb33"));
       ("B43",(VN"xb42",VN"yb36"));
 
-   ] 
-   [
+   ] ;
+   aarcs = 
+    [
      ("leftArcInLeftUpperLune",("B18","B15","B11"));
      ("rightArcInLeftUpperLune",("B12","B16","B19"));
      ("leftArcInRightUpperLune",("B19","B13","B12"));
@@ -118,7 +122,9 @@ let env_for_b = Pgfmath_environment.constructor
      ("rightArcInLeftLowerLune",("B23","B28","B42"));
      ("leftArcInRightLowerLune",("B33","B25","B24"));
      ("rightArcInRightLowerLune",("B24","B26","B39"));
-   ]
+   ] ;
+   paaths = 
+
    [
       ("The hinge","B36",["(p)B37";"(p)B2";"(p)B1";"(p)B6";"(p)B7";"(p)B29";"(p)B35";"(p)B34"],"");
       ("Lower inter-hinge","B37",["(p)B38";"(p)B31";"(p)B30"],"");
@@ -131,13 +137,17 @@ let env_for_b = Pgfmath_environment.constructor
       ("Right upper lune","B19",["(a)leftArcInRightUpperLune";"(p)B12";"(p)B5";"(a)rightArcInRightUpperLune";"(p)B20";"(p)B19"],"");
       ("Left lower lune","B40",["(p)B32";"(a)leftArcInLeftLowerLune";"(p)B22";"(p)B23";"(a)rightArcInLeftLowerLune";"(p)B42";"(p)B43"],"");
       ("Right lower lune","B33",["(a)leftArcInRightLowerLune";"(p)B24";"(a)rightArcInRightLowerLune";"(p)B39";"(p)B33"],"");
-   ];;   
+   ]
+} ;; 
+   
+  
 
-
-let env_for_r = Pgfmath_environment.constructor 
-   "R"
-   ap 
-   [
+let env_for_r = Pgfmath_environment.other_constructor
+   {
+      name_of_letter = "R";
+      recipient = ap;
+      value_definitions = 
+        [
     (VN"xr1",Leaf 0.5  );
     (VN"yr1",Leaf 11.6  );
     (VN"xr2",Leaf 3.8  );
@@ -186,8 +196,9 @@ let env_for_r = Pgfmath_environment.constructor
     (VN"xr43",Leaf 8.9  );
     (VN"yr43",Leaf 0.1  );
 
-   ]
-   [
+    ];
+      pooints = 
+      [
       
       ("R1",(VN"xr1",VN"yr1"));
       ("R2",(VN"xr2",VN"yr1"));
@@ -234,8 +245,8 @@ let env_for_r = Pgfmath_environment.constructor
       ("R43",(VN"xr43",VN"yr43"));
       
 
-   ] 
-   [
+   ] ;
+      aarcs = [
      
      ("leftArcInLeftLune",("R15","R10","R8"));
      ("rightArcInLeftLune",("R9","R11","R16"));
@@ -249,8 +260,8 @@ let env_for_r = Pgfmath_environment.constructor
      ("lowerFootOnThickLeg",("R37","R30","R24"));
      ("upperFootOnThickLeg",("R25","R31","R37"));
      
-   ]
- [
+   ];
+      paaths = [
       
       ("Left hinge","R1",["(p)R38";"(p)R33";"(p)R32";"(p)R26";"(p)R4"],"");
       ("Lower inter-hinge","R28",["(p)R27";"(p)R33";"(p)R34"],"");
@@ -266,13 +277,15 @@ let env_for_r = Pgfmath_environment.constructor
       ("Left lune","R15",["(a)leftArcInLeftLune";"(p)R8";"(p)R3";"(p)R9";"(a)rightArcInLeftLune";"(p)R16";"(p)R15"],"");
       ("Right lune","R16",["(a)leftArcInRightLune";"(p)R9";"(p)R3";"(a)rightArcInRightLune";"(p)R17";"(p)R15";"(p)R16"],""); 
 
-   ];;   
+   ];
+   };;   
 
 
-let env_for_ir = Pgfmath_environment.constructor 
-   "IR"
-   ap 
-   [
+let env_for_ir = Pgfmath_environment.other_constructor 
+   {
+      name_of_letter = "IR";
+      recipient = ap;
+      value_definitions = [
     (VN"xir1",Leaf   4.6 );
     (VN"yir1",Leaf   13.5 );
     (VN"xir2",Leaf   5.1 );
@@ -353,11 +366,9 @@ let env_for_ir = Pgfmath_environment.constructor
     (VN"yir52",Leaf 1.2  );
     (VN"xir53",Leaf 10.8  );
     (VN"yir53",Leaf 1.5  );
-
-
-   ]
-
-   [
+    ]
+      ;
+      pooints =  [
       ("IR1",(VN"xir1",VN"yir1"));
       ("IR2",(VN"xir2",VN"yir1"));
       ("IR3",(VN"xir3",VN"yir1"));
@@ -415,9 +426,8 @@ let env_for_ir = Pgfmath_environment.constructor
       
       
 
-   ] 
-   
-   [
+   ] ;
+      aarcs =  [
      
      ("leftArcInLeftLune",("IR23","IR17","IR15"));
      ("rightArcInLeftLune",("IR16","IR18","IR21"));
@@ -433,8 +443,8 @@ let env_for_ir = Pgfmath_environment.constructor
      ("lowerFootOnThickLeg",("IR50","IR49","IR48"));
      ("upperFootOnThickLeg",("IR36","IR37","IR42"));
      
-   ]
- [
+   ];
+      paaths = [
    ("Left hinge","IR1",["(p)IR9";"(p)IR11";"(p)IR32";"(p)IR30";"(p)IR5"],"");
 
    ("Lower inter-hinge","IR6",["(p)IR7";"(p)IR33";"(p)IR32"],"");
@@ -457,26 +467,19 @@ let env_for_ir = Pgfmath_environment.constructor
         "(p)IR50";"(a)lowerFootOnThickLeg";"(p)IR48";"(p)IR45";"(a)lowerShoulderOnThickLeg";"(p)IR43"],"");
       
 
-   ];;   
+ ];
+   } ;;
 
-
-
-
-let env_for_nl = Pgfmath_environment.constructor 
-   ""
-   ap 
-   (* variables*)
-   [
-   ]
-   (* points *)
-   [
-   ] 
-   (* arcs *)
-   [
-   ]
-   (* paths *)
-   [
-   ] ;;
+let all = [env_for_b;env_for_r;env_for_ir] ;;
+let env_for_nl = Pgfmath_environment.other_constructor 
+   {
+      name_of_letter = "";
+      recipient = ap;
+      value_definitions = [];
+      pooints = [];
+      aarcs = [];
+      paaths = [];
+   } ;;
 
 (*
 

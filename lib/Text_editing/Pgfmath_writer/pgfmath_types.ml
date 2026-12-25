@@ -17,3 +17,11 @@ type unnamed_point = UPo of (variable_name * variable_name) * (float * float) ;;
 type unnamed_arc = UA of (string * string * string) * (float * float *float);; 
 type unnamed_path = {starting_point: string; moves: mover_in_path list; color: string option} ;;
     
+type constructor_argument = {
+   name_of_letter : string ;
+   recipient : Absolute_path.t ;
+   value_definitions : (variable_name * variable_definition) list;
+   pooints : (string * (variable_name * variable_name)) list ;
+   aarcs : (string * (string * string * string)) list;
+   paaths : (string * string * string list * string) list ;
+} ;;

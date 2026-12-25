@@ -21,6 +21,9 @@ val constructor :
       (string*string*(string list)*string) list  ->  
       t
 
+val other_constructor : constructor_argument -> t
+
+
 val write : t -> unit       
 
 end ;;    
@@ -266,6 +269,14 @@ let constructor lname rcvr value_defns points arcs paths =
     let env2 = add_points env1 points in 
     let env3=  add_arcs env2 arcs in 
     add_paths env3 paths;;
+
+    
+let other_constructor arg = 
+    let env1 = add_value_definitions (empty_one arg.name_of_letter arg.recipient) arg.value_definitions in 
+    let env2 = add_points env1 arg.pooints in 
+    let env3=  add_arcs env2 arg.aarcs in 
+    add_paths env3 arg.paaths;;
+
 
 let has_a_digit (VN vn) = String.exists(fun c->let i=int_of_char c in (48<=i)&&(i<=57)) vn ;;     
 
