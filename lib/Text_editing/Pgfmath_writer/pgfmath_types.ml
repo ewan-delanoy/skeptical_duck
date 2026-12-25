@@ -25,3 +25,14 @@ type constructor_argument = {
    aarcs : (string * (string * string * string)) list;
    paaths : (string * string * string list * string) list ;
 } ;;
+
+type axis_coordinate = X | Y ;;
+
+type constructor_alternative_argument = {
+   alt_name_of_letter : string ;
+   alt_recipient : Absolute_path.t ;
+   alt_value_definitions : ((axis_coordinate * int) * variable_definition) list;
+   alt_pooints : (string * (variable_name * variable_name)) list ;
+   alt_aarcs : (string * (string * string * string)) list;
+   alt_paaths : (string * string * string list * string) list ;
+} ;;
