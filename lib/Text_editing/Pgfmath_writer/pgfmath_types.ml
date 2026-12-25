@@ -8,9 +8,6 @@ type variable_name = VN of string ;;
 
 type variable_definition =
     Leaf of float 
-   |Sum of variable_name list 
-   |Substract of variable_name * variable_name
-   |Dot of float * variable_name 
    |AbscissaOnNonhorizontalLine of (variable_name * variable_name) * (variable_name * variable_name) * variable_name
    |CompleteParallelogram of variable_name * variable_name * variable_name ;;
 

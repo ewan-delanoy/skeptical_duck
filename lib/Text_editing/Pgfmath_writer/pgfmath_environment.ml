@@ -201,15 +201,6 @@ let get_point env pt_name =
 
 let new_value  env defn = match defn with 
     Leaf(fl) -> fl
-   |Sum (lv) ->
-       let fls = get_several_values env lv in 
-       List.fold_left (+.) 0. fls 
-   |Substract(vn1,vn2) ->
-       let (fl1,fl2) = get_two_values env vn1 vn2 in 
-       fl1 -. fl2 
-   |Dot(lamb,vn) -> 
-       let fl = get_value env vn in 
-        lamb *. fl
    |AbscissaOnNonhorizontalLine((vn_xa,vn_ya),(vn_xb,vn_yb),vn_y) ->
      let xa = get_value env vn_xa and ya = get_value env vn_ya 
      and xb = get_value env vn_xb and yb = get_value env vn_yb
@@ -287,9 +278,6 @@ let write_variable_name  (VN vn) =
 
 let write_value_defn  defn = match defn with 
     Leaf(fl) -> write_float fl
-   |Sum lv -> String.concat "+" (Image.image write_variable_name lv) 
-   |Substract(vn1,vn2) -> (write_variable_name vn1) ^ "-" ^ (write_variable_name vn2)
-   |Dot(lamb,vn) -> (write_float lamb) ^ "*" ^ (write_variable_name vn)
    |AbscissaOnNonhorizontalLine((vn_xa,vn_ya),(vn_xb,vn_yb),vn_y) ->
      let xa = write_variable_name vn_xa and ya = write_variable_name vn_ya 
      and xb = write_variable_name vn_xb and yb = write_variable_name vn_yb
