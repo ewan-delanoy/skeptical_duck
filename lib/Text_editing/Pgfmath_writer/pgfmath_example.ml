@@ -4,7 +4,7 @@
 
 *)
 
-open Pgfmath_types ;;
+(* open Pgfmath_types ;; *)
 
 let ap = Absolute_path.of_string "~/Teuliou/LaTeX/Skeudennou_gant_Tikz/Brouilhedou/Lizherennou/lizherenneg.tex" ;;
 
