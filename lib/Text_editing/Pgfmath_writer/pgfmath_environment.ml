@@ -377,17 +377,34 @@ let write_paths arcs l =
     String.concat "\n" (List.rev_map (write_path arcs) l) ;; 
     
 
+let prologue = String.concat "\n" [
+  "\\documentclass{article}"; "\\usepackage{tikz}"; "\\usetikzlibrary{calc}";
+   "\\usetikzlibrary{hobby}"; "";
+   "\\newcommand{\\macroWithDigits}[1]{\\csname #1\\endcsname}"; "";
+   "\\pagestyle{empty}"; ""; "\\begin{document}"; "";
+   "\\begin{tikzpicture}[scale=1]"; "";
+] ;;
+
+let epilogue = String.concat "\n" [
+   "\\end{tikzpicture}"; ""; ""; "\\end{document} "
+] ;;
+
 let write_environment env = String.concat "\n\n\n"
-    ["";(write_value_definitions env.values);(write_points env.points);(write_arcs env.arcs);(write_paths env.arcs env.paths);""]    ;;
+    [prologue;
+      (write_value_definitions env.values);(write_points env.points);
+      (write_arcs env.arcs);(write_paths env.arcs env.paths);epilogue]    ;;
 
 let write env =
-    let text = write_environment env 
-    and markers = (
-        "%OCaml generated code for letter "^env.letter_name^" starts here",
-        "%OCaml generated code for letter "^env.letter_name^" ends here"
-    ) in 
-    Replace_inside.overwrite_between_markers_inside_file
-     ~overwriter:text markers env.receiver ;;
+    let text = write_environment env in 
+    let old_dir = Sys.getcwd() in 
+    Io.overwrite_with env.receiver text;
+    let _ = Unix_command.conditional_multiple_uc [
+        "cd "^(Sys.getenv "LZH");
+        "xelatex lizherenneg.tex";
+        "evince lizherenneg.pdf";
+        "cd "^old_dir;
+    ] in 
+    ();;
       
 
 
