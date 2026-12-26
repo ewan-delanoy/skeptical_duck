@@ -448,9 +448,11 @@ let data_for_rotated_drawing =
 
 
  (21,[
-  ("            ", [ ("Aube", 3); ("hm", 9) ]);
-  ("               ", [ ("Yonne", 1); ("cdo", 8); ("hsn", 13) ]);
-  ("                   ", [ ("Ni\195\168vre", 4); ("sel", 12); ("Jura", 16) ]);
+  ("              ", [ ("Aube", 6); ("hm", 11) ]);
+  ("              ", [ ("Yonne", 1); ("cdo", 8); ("hsn", 12) ]);
+  ("------         ", [ ("cdo", 8); ("hsn", 12) ]);
+  ("                ", [ ("Ni\195\168vre", 1); ("cdo", 9); ("Jura", 13) ]);
+  ("     /         ", [ ("sel", 8); ("Jura", 12) ]);
  ]);
 
 
@@ -691,9 +693,11 @@ let data_for_rotated_drawing =
 
 
  (48,[
-  ("             ", [ ("Cantal", 5); ("hl", 12) ]);
+  ("                  ", [ ("Cantal", 4); ("hl", 11); ("hl", 14); ("hl", 17) ]);
   ("                        ", [ ("Aveyron", 1); ("Loz\195\168re", 9); ("Ard\195\168che", 17) ]);
-  ("            ", [ ("Gard", 9) ]);
+  ("                 ", [ ("Aveyron", 1); ("Gard", 9); ("Gard", 14) ]);
+  ("    ", [  ]);
+  ("     ", [  ]);
  ]);
 
 
@@ -734,16 +738,14 @@ let data_for_rotated_drawing =
   ("            ", [ ("Manche", 2); ("Orne", 9) ]);
   ("                  ", [ ("iev", 1); ("Mayenne", 5); ("Sarthe", 13) ]);
   ("                 ", [ ("mel", 3); ("mel", 7); ("mel", 11); ("mel", 15) ]);
-  ("", [  ]);
  ]);
 
 
 
  (54,[
   ("                    ", [ ("Belgique", 1); ("Luxembourg", 10) ]);
-  ("                   ", [ ("Meuse", 1); ("mem", 7); ("Moselle", 13) ]);
-  ("            ", [ ("Meuse", 1); ("br", 11) ]);
-  ("                       ", [ ("Vosges", 6) ]);
+  ("                         ", [ ("Meuse", 1); ("mem", 7); ("mem", 11); ("Moselle", 15); ("br", 23) ]);
+  ("                           ", [ ("Meuse", 1); ("Vosges", 7); ("br", 14); ("br", 17); ("br", 20) ]);
  ]);
 
 
@@ -856,7 +858,7 @@ let data_for_rotated_drawing =
 
 
  (68,[
-  ("         ", [ ("br", 8) ]);
+  ("    \\                ", [ ("br", 8); ("Deutschland", 11) ]);
   ("                     ", [ ("Vosges", 1); ("hr", 8); ("Deutschland", 11) ]);
   ("              ", [ ("tdb", 5); ("Suisse", 9) ]);
  ]);
@@ -1002,10 +1004,9 @@ let data_for_rotated_drawing =
 
 
  (85,[
-  ("       ", [ ("la", 1); ("mel", 5) ]);
+  ("           ", [ ("la", 1); ("mel", 5); ("mel", 9) ]);
   ("             ", [ ("ma", 1); ("Vend\195\169e", 4); ("ds", 12) ]);
-  ("          ", [ ("ma", 1); ("ma", 5); ("cm", 9) ]);
-  ("", [  ]);
+  ("            ", [ ("ma", 1); ("ma", 5); ("cm", 8); ("cm", 11) ]);
  ]);
 
 
@@ -1117,6 +1118,13 @@ let partial_drawing dep_nbr k =
     ) original_data in 
     stars :: (adapted_data @ [stars]) ;;
 
+let full_drawing dep_nbr = 
+    let original_data = get_data_for_rotated_drawing dep_nbr  in 
+    let adapted_data = Image.image (fun (line,all_modifiers)->
+        Strung.put_words_on_line line all_modifiers 
+    ) original_data in 
+    print_string("\n\n\n"^(String.concat "\n" (stars :: (adapted_data @ [stars])))^"\n\n\n") ;;
+
 let table1_for_nn = Image.image (fun (k,n)->(n,k)) indexed_names ;;
 
 let table2_for_nn = Image.image (fun (abbreviated_n,n)->(abbreviated_n,List.assoc n table1_for_nn)) abbreviations ;;
@@ -1171,8 +1179,11 @@ let order_on_final_pairs =
     ( int * (string * (string * int) list) list) Total_ordering_t.t
   );;
 
+let is_a_white_string s = (Cull_string.trim_spaces s="") ;;
+
 let remove_silly_pairs_at_the_beginning l = 
-   List.drop_while (fun pair->pair=("",[])) l ;;
+   List.drop_while (fun (s,l)->
+    (is_a_white_string s)&&(l=[])) l ;;
 
 let remove_silly_pairs_at_the_end l = 
    List.rev (remove_silly_pairs_at_the_beginning(List.rev l)) ;;     
@@ -1202,6 +1213,7 @@ let abbreviated_name = Private.abbreviated_name ;;
 let abbreviations = Private.abbreviations ;;
 let from_southeast_to_northwest = Private.from_southeast_to_northwest ;;
 
+let full_drawing = Private.full_drawing ;;
 let get_name = Private.get_name ;;
 
 let graph = Undirected_graph.make_from_indexation_and_neighbors Private.indexed_names Private.rotating_neighbors;;

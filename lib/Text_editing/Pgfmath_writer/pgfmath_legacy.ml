@@ -140,21 +140,21 @@ end ;;
 module Unconstrained = struct 
 
 type t = { 
-   letter_name : string ;
-   receiver : Absolute_path.t ;
-   values :  (variable_name * (variable_definition * float)) list ;
-   points : (string * unnamed_point) list ;
-   arcs : (string * unnamed_arc) list ; 
-   paths : (string * unnamed_path) list ; 
+   jnternal_letter_name : string ;
+   jnternal_receiver : Absolute_path.t ;
+   jnternal_values :  (variable_name * (variable_definition * float)) list ;
+   jnternal_points : (string * unnamed_point) list ;
+   jnternal_arcs : (string * unnamed_arc) list ; 
+   jnternal_paths : (string * unnamed_path) list ; 
 }  ;; 
 
 let empty_one lname rcvr= {
-    letter_name = lname ;
-    receiver = rcvr ;
-    values = [] ;
-    points = [] ;
-    arcs = [] ; 
-    paths = [] ; 
+    jnternal_letter_name = lname ;
+    jnternal_receiver = rcvr ;
+    jnternal_values = [] ;
+    jnternal_points = [] ;
+    jnternal_arcs = [] ; 
+    jnternal_paths = [] ; 
 } ;; 
 
 let str_order = Total_ordering.lex_for_strings ;;
@@ -165,12 +165,12 @@ let str_singleton = Ordered.singleton ;;
 let str_sort = Ordered.sort str_order ;;
 
 let get_value env vn = 
-    match List.assoc_opt vn env.values with 
+    match List.assoc_opt vn env.jnternal_values with 
        None -> raise(Unassigned_variables [vn])
     |Some (_,old_val) -> old_val ;;
 
 let get_two_values env vn1 vn2 = 
-    let opts = Image.image (fun vn->(vn,List.assoc_opt vn env.values)) [vn1;vn2] in 
+    let opts = Image.image (fun vn->(vn,List.assoc_opt vn env.jnternal_values)) [vn1;vn2] in 
     let bad_opts = List.filter_map (fun (vn,opt)->if opt=None then Some vn else None) opts in
     if bad_opts<>[]
     then raise(Unassigned_variables bad_opts)
@@ -179,7 +179,7 @@ let get_two_values env vn1 vn2 =
     (List.nth vals 0,List.nth vals 1) ;;
 
 let get_three_values env vn1 vn2 vn3 = 
-    let opts = Image.image (fun vn->(vn,List.assoc_opt vn env.values)) [vn1;vn2;vn3] in 
+    let opts = Image.image (fun vn->(vn,List.assoc_opt vn env.jnternal_values)) [vn1;vn2;vn3] in 
     let bad_opts = List.filter_map (fun (vn,opt)->if opt=None then Some vn else None) opts in
     if bad_opts<>[]
     then raise(Unassigned_variables bad_opts)
@@ -188,7 +188,7 @@ let get_three_values env vn1 vn2 vn3 =
     (List.nth vals 0,List.nth vals 1,List.nth vals 2) ;;
 
 let get_several_values env lv = 
-    let opts = Image.image (fun vn->(vn,List.assoc_opt vn env.values)) lv in 
+    let opts = Image.image (fun vn->(vn,List.assoc_opt vn env.jnternal_values)) lv in 
     let bad_opts = List.filter_map (fun (vn,opt)->if opt=None then Some vn else None) opts in
     if bad_opts<>[]
     then raise(Unassigned_variables bad_opts)
@@ -196,7 +196,7 @@ let get_several_values env lv =
     Image.image  (fun (_vn,opt)->snd(Option.get opt)) opts ;;
 
 let get_point env pt_name =
-    match List.assoc_opt pt_name env.points with 
+    match List.assoc_opt pt_name env.jnternal_points with 
      None -> raise(Unassigned_point_name_exn(pt_name))
     |Some pt -> pt ;;
 
@@ -216,7 +216,7 @@ let add_value_definition env (vn,vdefn) =
     let new_val = new_value env vdefn  in
     {
         env with 
-        values = (vn,(vdefn,new_val)):: env.values ;
+        jnternal_values = (vn,(vdefn,new_val)):: env.jnternal_values ;
     };;
 
 let add_value_definitions env pairs = List.fold_left add_value_definition env pairs ;;
@@ -225,7 +225,7 @@ let add_point env (point_name,(vn1,vn2)) =
     let (fl1,fl2) = get_two_values env vn1 vn2 in 
      {
         env with 
-        points = (point_name,UPo((vn1,vn2),(fl1,fl2))):: env.points ;
+        jnternal_points = (point_name,UPo((vn1,vn2),(fl1,fl2))):: env.jnternal_points ;
     };;
 
 let add_points env points = List.fold_left add_point env points ;;
@@ -238,7 +238,7 @@ let add_arc env (arc_name,pt_names) =
     let arc_data = Angle_related.data_for_circle_arc (xa,ya,xb,yb,xc,yc) in 
      {
         env with 
-        arcs = (arc_name,UA(pt_names,arc_data)):: env.arcs ;
+        jnternal_arcs = (arc_name,UA(pt_names,arc_data)):: env.jnternal_arcs ;
     };;
 
 let add_arcs env arcs = List.fold_left add_arc env arcs ;;
@@ -257,16 +257,16 @@ let add_path env (path_description,starter,path_contents,scolor) =
     let path_moves = Image.image parse_path_move path_contents in 
      {
         env with 
-        paths = (path_description,{starting_point = starter; moves=path_moves;color=color_opt}):: env.paths ;
+        jnternal_paths = (path_description,{starting_point = starter; moves=path_moves;color=color_opt}):: env.jnternal_paths ;
     };;
 
 let add_paths env paths = List.fold_left add_path env paths ;;
     
 let constructor arg = 
-    let env1 = add_value_definitions (empty_one arg.name_of_letter arg.recipient) arg.value_definitions in 
-    let env2 = add_points env1 arg.pooints in 
-    let env3=  add_arcs env2 arg.aarcs in 
-    add_paths env3 arg.paaths;;
+    let env1 = add_value_definitions (empty_one arg.letter_name arg.recipient) arg.value_definitions in 
+    let env2 = add_points env1 arg.points in 
+    let env3=  add_arcs env2 arg.arcs in 
+    add_paths env3 arg.paths;;
 
 
 let has_a_digit (VN vn) = String.exists(fun c->let i=int_of_char c in (48<=i)&&(i<=57)) vn ;;     
@@ -381,13 +381,13 @@ let epilogue = String.concat "\n" [
 
 let write_environment env = String.concat "\n\n\n"
     [prologue;
-      (write_value_definitions env.values);(write_points env.points);
-      (write_arcs env.arcs);(write_paths env.arcs env.paths);epilogue]    ;;
+      (write_value_definitions env.jnternal_values);(write_points env.jnternal_points);
+      (write_arcs env.jnternal_arcs);(write_paths env.jnternal_arcs env.jnternal_paths);epilogue]    ;;
 
 let write env =
     let text = write_environment env in 
     let old_dir = Sys.getcwd() in 
-    Io.overwrite_with env.receiver text;
+    Io.overwrite_with env.jnternal_receiver text;
     let _ = Unix_command.conditional_multiple_uc [
         "cd "^(Sys.getenv "LZH");
         "xelatex lizherenneg.tex";
@@ -414,7 +414,7 @@ let ap = Absolute_path.of_string "~/Teuliou/LaTeX/Skeudennou_gant_Tikz/Brouilhed
 
 let env_for_b = Legacy_environment.constructor 
 {
-   name_of_letter = "B" ;
+   letter_name = "B" ;
    recipient = ap ;
    value_definitions =
    [
@@ -467,7 +467,7 @@ let env_for_b = Legacy_environment.constructor
     (VN"xb42",Leaf 7.2  );
 
    ];
-   pooints = 
+   points= 
     [
       ("B1",(VN"xb1",VN"yb1"));
       ("B2",(VN"xb2",VN"yb1"));
@@ -514,7 +514,7 @@ let env_for_b = Legacy_environment.constructor
       ("B43",(VN"xb42",VN"yb36"));
 
    ] ;
-   aarcs = 
+   arcs = 
     [
      ("leftArcInLeftUpperLune",("B18","B15","B11"));
      ("rightArcInLeftUpperLune",("B12","B16","B19"));
@@ -526,7 +526,7 @@ let env_for_b = Legacy_environment.constructor
      ("leftArcInRightLowerLune",("B33","B25","B24"));
      ("rightArcInRightLowerLune",("B24","B26","B39"));
    ] ;
-   paaths = 
+   paths = 
 
    [
       ("The hinge","B36",["(p)B37";"(p)B2";"(p)B1";"(p)B6";"(p)B7";"(p)B29";"(p)B35";"(p)B34"],"");
@@ -547,7 +547,7 @@ let env_for_b = Legacy_environment.constructor
 
 let env_for_r = Legacy_environment.constructor
    {
-      name_of_letter = "R";
+      letter_name = "R";
       recipient = ap;
       value_definitions = 
         [
@@ -600,7 +600,7 @@ let env_for_r = Legacy_environment.constructor
     (VN"yr43",Leaf 0.1  );
 
     ];
-      pooints = 
+      points= 
       [
       
       ("R1",(VN"xr1",VN"yr1"));
@@ -649,7 +649,7 @@ let env_for_r = Legacy_environment.constructor
       
 
    ] ;
-      aarcs = [
+      arcs = [
      
      ("leftArcInLeftLune",("R15","R10","R8"));
      ("rightArcInLeftLune",("R9","R11","R16"));
@@ -664,7 +664,7 @@ let env_for_r = Legacy_environment.constructor
      ("upperFootOnThickLeg",("R25","R31","R37"));
      
    ];
-      paaths = [
+      paths = [
       
       ("Left hinge","R1",["(p)R38";"(p)R33";"(p)R32";"(p)R26";"(p)R4"],"");
       ("Lower inter-hinge","R28",["(p)R27";"(p)R33";"(p)R34"],"");
@@ -686,7 +686,7 @@ let env_for_r = Legacy_environment.constructor
 
 let env_for_ir = Legacy_environment.constructor 
    {
-      name_of_letter = "IR";
+      letter_name = "IR";
       recipient = ap;
       value_definitions = [
     (VN"xir1",Leaf   4.6 );
@@ -771,7 +771,7 @@ let env_for_ir = Legacy_environment.constructor
     (VN"yir53",Leaf 1.5  );
     ]
       ;
-      pooints =  [
+      points=  [
       ("IR1",(VN"xir1",VN"yir1"));
       ("IR2",(VN"xir2",VN"yir1"));
       ("IR3",(VN"xir3",VN"yir1"));
@@ -830,7 +830,7 @@ let env_for_ir = Legacy_environment.constructor
       
 
    ] ;
-      aarcs =  [
+      arcs =  [
      
      ("leftArcInLeftLune",("IR23","IR17","IR15"));
      ("rightArcInLeftLune",("IR16","IR18","IR21"));
@@ -847,7 +847,7 @@ let env_for_ir = Legacy_environment.constructor
      ("upperFootOnThickLeg",("IR36","IR37","IR42"));
      
    ];
-      paaths = [
+      paths = [
    ("Left hinge","IR1",["(p)IR9";"(p)IR11";"(p)IR32";"(p)IR30";"(p)IR5"],"");
 
    ("Lower inter-hinge","IR6",["(p)IR7";"(p)IR33";"(p)IR32"],"");
@@ -876,12 +876,12 @@ let env_for_ir = Legacy_environment.constructor
 let all = [env_for_b;env_for_r;env_for_ir] ;;
 let env_for_nl = Legacy_environment.constructor 
    {
-      name_of_letter = "";
+      letter_name = "";
       recipient = ap;
       value_definitions = [];
-      pooints = [];
-      aarcs = [];
-      paaths = [];
+      points= [];
+      arcs = [];
+      paths = [];
    } ;;
 
 (*

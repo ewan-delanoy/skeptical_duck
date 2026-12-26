@@ -16,7 +16,7 @@ type t
 val constructor : constructor_argument -> t
 val alternative_constructor : constructor_alternative_argument -> t
 
-val write : t -> unit       
+val write_to_latex_file : t -> unit       
 
 end ;;    
 
@@ -134,21 +134,21 @@ end ;;
 module Unconstrained = struct 
 
 type t = { 
-   letter_name : string ;
-   receiver : Absolute_path.t ;
-   values :  (variable_name * (variable_definition * float)) list ;
-   points : (string * unnamed_point) list ;
-   arcs : (string * unnamed_arc) list ; 
-   paths : (string * unnamed_path) list ; 
+   internal_letter_name : string ;
+   internal_receiver : Absolute_path.t ;
+   internal_values :  (variable_name * (variable_definition * float)) list ;
+   internal_points : (string * unnamed_point) list ;
+   internal_arcs : (string * unnamed_arc) list ; 
+   internal_paths : (string * unnamed_path) list ; 
 }  ;; 
 
 let empty_one lname rcvr= {
-    letter_name = lname ;
-    receiver = rcvr ;
-    values = [] ;
-    points = [] ;
-    arcs = [] ; 
-    paths = [] ; 
+    internal_letter_name = lname ;
+    internal_receiver = rcvr ;
+    internal_values = [] ;
+    internal_points = [] ;
+    internal_arcs = [] ; 
+    internal_paths = [] ; 
 } ;; 
 
 let str_order = Total_ordering.lex_for_strings ;;
@@ -159,12 +159,12 @@ let str_singleton = Ordered.singleton ;;
 let str_sort = Ordered.sort str_order ;;
 
 let get_value env vn = 
-    match List.assoc_opt vn env.values with 
+    match List.assoc_opt vn env.internal_values with 
        None -> raise(Unassigned_variables [vn])
     |Some (_,old_val) -> old_val ;;
 
 let get_two_values env vn1 vn2 = 
-    let opts = Image.image (fun vn->(vn,List.assoc_opt vn env.values)) [vn1;vn2] in 
+    let opts = Image.image (fun vn->(vn,List.assoc_opt vn env.internal_values)) [vn1;vn2] in 
     let bad_opts = List.filter_map (fun (vn,opt)->if opt=None then Some vn else None) opts in
     if bad_opts<>[]
     then raise(Unassigned_variables bad_opts)
@@ -173,7 +173,7 @@ let get_two_values env vn1 vn2 =
     (List.nth vals 0,List.nth vals 1) ;;
 
 let get_three_values env vn1 vn2 vn3 = 
-    let opts = Image.image (fun vn->(vn,List.assoc_opt vn env.values)) [vn1;vn2;vn3] in 
+    let opts = Image.image (fun vn->(vn,List.assoc_opt vn env.internal_values)) [vn1;vn2;vn3] in 
     let bad_opts = List.filter_map (fun (vn,opt)->if opt=None then Some vn else None) opts in
     if bad_opts<>[]
     then raise(Unassigned_variables bad_opts)
@@ -182,7 +182,7 @@ let get_three_values env vn1 vn2 vn3 =
     (List.nth vals 0,List.nth vals 1,List.nth vals 2) ;;
 
 let get_several_values env lv = 
-    let opts = Image.image (fun vn->(vn,List.assoc_opt vn env.values)) lv in 
+    let opts = Image.image (fun vn->(vn,List.assoc_opt vn env.internal_values)) lv in 
     let bad_opts = List.filter_map (fun (vn,opt)->if opt=None then Some vn else None) opts in
     if bad_opts<>[]
     then raise(Unassigned_variables bad_opts)
@@ -190,7 +190,7 @@ let get_several_values env lv =
     Image.image  (fun (_vn,opt)->snd(Option.get opt)) opts ;;
 
 let get_point env pt_name =
-    match List.assoc_opt pt_name env.points with 
+    match List.assoc_opt pt_name env.internal_points with 
      None -> raise(Unassigned_point_name_exn(pt_name))
     |Some pt -> pt ;;
 
@@ -210,7 +210,7 @@ let add_value_definition env (vn,vdefn) =
     let new_val = new_value env vdefn  in
     {
         env with 
-        values = (vn,(vdefn,new_val)):: env.values ;
+        internal_values = (vn,(vdefn,new_val)):: env.internal_values ;
     };;
 
 let add_value_definitions env pairs = List.fold_left add_value_definition env pairs ;;
@@ -219,7 +219,7 @@ let add_point env (point_name,(vn1,vn2)) =
     let (fl1,fl2) = get_two_values env vn1 vn2 in 
      {
         env with 
-        points = (point_name,UPo((vn1,vn2),(fl1,fl2))):: env.points ;
+        internal_points = (point_name,UPo((vn1,vn2),(fl1,fl2))):: env.internal_points ;
     };;
 
 let add_points env points = List.fold_left add_point env points ;;
@@ -232,7 +232,7 @@ let add_arc env (arc_name,pt_names) =
     let arc_data = Angle_related.data_for_circle_arc (xa,ya,xb,yb,xc,yc) in 
      {
         env with 
-        arcs = (arc_name,UA(pt_names,arc_data)):: env.arcs ;
+        internal_arcs = (arc_name,UA(pt_names,arc_data)):: env.internal_arcs ;
     };;
 
 let add_arcs env arcs = List.fold_left add_arc env arcs ;;
@@ -251,30 +251,28 @@ let add_path env (path_description,starter,path_contents,scolor) =
     let path_moves = Image.image parse_path_move path_contents in 
      {
         env with 
-        paths = (path_description,{starting_point = starter; moves=path_moves;color=color_opt}):: env.paths ;
+        internal_paths = (path_description,{starting_point = starter; moves=path_moves;color=color_opt}):: env.internal_paths ;
     };;
 
 let add_paths env paths = List.fold_left add_path env paths ;;
     
-let constructor arg = 
-    let env1 = add_value_definitions (empty_one arg.name_of_letter arg.recipient) arg.value_definitions in 
-    let env2 = add_points env1 arg.pooints in 
-    let env3=  add_arcs env2 arg.aarcs in 
-    add_paths env3 arg.paaths;;
-
 let xy_to_string = function X->"x"  | Y -> "y" ;; 
 
+let constructor arg = 
+    let env1 = add_value_definitions (empty_one arg.letter_name arg.recipient) arg.value_definitions in 
+    let env2 = add_points env1 arg.points in 
+    let env3=  add_arcs env2 arg.arcs in 
+    add_paths env3 arg.paths;;
+
 let alternative_constructor arg = 
-    let lowercase_name = String.lowercase_ascii arg.alt_name_of_letter in 
+    let lowercase_name = String.lowercase_ascii arg.alt_letter_name in 
     let val_defns = Image.image (fun ((xy,k),defn)->
      (VN((xy_to_string xy)^lowercase_name^(string_of_int k)),defn)    
     ) arg.alt_value_definitions in 
-    let env1 = add_value_definitions (empty_one arg.alt_name_of_letter arg.alt_recipient) val_defns in 
-    let env2 = add_points env1 arg.alt_pooints in 
-    let env3=  add_arcs env2 arg.alt_aarcs in 
-    add_paths env3 arg.alt_paaths;;
-
-VN"xir5"
+    let env1 = add_value_definitions (empty_one arg.alt_letter_name arg.alt_recipient) val_defns in 
+    let env2 = add_points env1 arg.alt_points in 
+    let env3=  add_arcs env2 arg.alt_arcs in 
+    add_paths env3 arg.alt_paths;;
 
 let has_a_digit (VN vn) = String.exists(fun c->let i=int_of_char c in (48<=i)&&(i<=57)) vn ;;     
 
@@ -388,13 +386,15 @@ let epilogue = String.concat "\n" [
 
 let write_environment env = String.concat "\n\n\n"
     [prologue;
-      (write_value_definitions env.values);(write_points env.points);
-      (write_arcs env.arcs);(write_paths env.arcs env.paths);epilogue]    ;;
+      (write_value_definitions env.internal_values);
+      (write_points env.internal_points);
+      (write_arcs env.internal_arcs);
+      (write_paths env.internal_arcs env.internal_paths);epilogue]    ;;
 
-let write env =
+let write_to_latex_file env =
     let text = write_environment env in 
     let old_dir = Sys.getcwd() in 
-    Io.overwrite_with env.receiver text;
+    Io.overwrite_with env.internal_receiver text;
     let _ = Unix_command.conditional_multiple_uc [
         "cd "^(Sys.getenv "LZH");
         "xelatex lizherenneg.tex";

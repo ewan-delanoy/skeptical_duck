@@ -11,7 +11,7 @@ let ap = Absolute_path.of_string "~/Teuliou/LaTeX/Skeudennou_gant_Tikz/Brouilhed
 
 let env_for_b = Pgfmath_environment.constructor 
 {
-   name_of_letter = "B" ;
+   letter_name = "B" ;
    recipient = ap ;
    value_definitions =
    [
@@ -64,7 +64,7 @@ let env_for_b = Pgfmath_environment.constructor
     (VN"xb42",Leaf 7.2  );
 
    ];
-   pooints = 
+   points= 
     [
       ("B1",(VN"xb1",VN"yb1"));
       ("B2",(VN"xb2",VN"yb1"));
@@ -111,7 +111,7 @@ let env_for_b = Pgfmath_environment.constructor
       ("B43",(VN"xb42",VN"yb36"));
 
    ] ;
-   aarcs = 
+   arcs = 
     [
      ("leftArcInLeftUpperLune",("B18","B15","B11"));
      ("rightArcInLeftUpperLune",("B12","B16","B19"));
@@ -123,7 +123,7 @@ let env_for_b = Pgfmath_environment.constructor
      ("leftArcInRightLowerLune",("B33","B25","B24"));
      ("rightArcInRightLowerLune",("B24","B26","B39"));
    ] ;
-   paaths = 
+   paths = 
 
    [
       ("The hinge","B36",["(p)B37";"(p)B2";"(p)B1";"(p)B6";"(p)B7";"(p)B29";"(p)B35";"(p)B34"],"");
@@ -144,7 +144,7 @@ let env_for_b = Pgfmath_environment.constructor
 
 let env_for_r = Pgfmath_environment.constructor
    {
-      name_of_letter = "R";
+      letter_name = "R";
       recipient = ap;
       value_definitions = 
         [
@@ -197,7 +197,7 @@ let env_for_r = Pgfmath_environment.constructor
     (VN"yr43",Leaf 0.1  );
 
     ];
-      pooints = 
+      points= 
       [
       
       ("R1",(VN"xr1",VN"yr1"));
@@ -246,7 +246,7 @@ let env_for_r = Pgfmath_environment.constructor
       
 
    ] ;
-      aarcs = [
+      arcs = [
      
      ("leftArcInLeftLune",("R15","R10","R8"));
      ("rightArcInLeftLune",("R9","R11","R16"));
@@ -261,7 +261,7 @@ let env_for_r = Pgfmath_environment.constructor
      ("upperFootOnThickLeg",("R25","R31","R37"));
      
    ];
-      paaths = [
+      paths = [
       
       ("Left hinge","R1",["(p)R38";"(p)R33";"(p)R32";"(p)R26";"(p)R4"],"");
       ("Lower inter-hinge","R28",["(p)R27";"(p)R33";"(p)R34"],"");
@@ -283,7 +283,7 @@ let env_for_r = Pgfmath_environment.constructor
 
 let env_for_ir = Pgfmath_environment.constructor 
    {
-      name_of_letter = "IR";
+      letter_name = "IR";
       recipient = ap;
       value_definitions = [
     (VN"xir1",Leaf   4.6 );
@@ -368,7 +368,7 @@ let env_for_ir = Pgfmath_environment.constructor
     (VN"yir53",Leaf 1.5  );
     ]
       ;
-      pooints =  [
+      points=  [
       ("IR1",(VN"xir1",VN"yir1"));
       ("IR2",(VN"xir2",VN"yir1"));
       ("IR3",(VN"xir3",VN"yir1"));
@@ -427,7 +427,7 @@ let env_for_ir = Pgfmath_environment.constructor
       
 
    ] ;
-      aarcs =  [
+      arcs =  [
      
      ("leftArcInLeftLune",("IR23","IR17","IR15"));
      ("rightArcInLeftLune",("IR16","IR18","IR21"));
@@ -444,7 +444,7 @@ let env_for_ir = Pgfmath_environment.constructor
      ("upperFootOnThickLeg",("IR36","IR37","IR42"));
      
    ];
-      paaths = [
+      paths = [
    ("Left hinge","IR1",["(p)IR9";"(p)IR11";"(p)IR32";"(p)IR30";"(p)IR5"],"");
 
    ("Lower inter-hinge","IR6",["(p)IR7";"(p)IR33";"(p)IR32"],"");
@@ -473,12 +473,12 @@ let env_for_ir = Pgfmath_environment.constructor
 let all = [env_for_b;env_for_r;env_for_ir] ;;
 let env_for_nl = Pgfmath_environment.constructor 
    {
-      name_of_letter = "";
+      letter_name = "";
       recipient = ap;
       value_definitions = [];
-      pooints = [];
-      aarcs = [];
-      paaths = [];
+      points= [];
+      arcs = [];
+      paths = [];
    } ;;
 
 (*

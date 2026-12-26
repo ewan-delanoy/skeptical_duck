@@ -18,21 +18,21 @@ type unnamed_arc = UA of (string * string * string) * (float * float *float);;
 type unnamed_path = {starting_point: string; moves: mover_in_path list; color: string option} ;;
     
 type constructor_argument = {
-   name_of_letter : string ;
+   letter_name : string ;
    recipient : Absolute_path.t ;
    value_definitions : (variable_name * variable_definition) list;
-   pooints : (string * (variable_name * variable_name)) list ;
-   aarcs : (string * (string * string * string)) list;
-   paaths : (string * string * string list * string) list ;
+   points : (string * (variable_name * variable_name)) list ;
+   arcs : (string * (string * string * string)) list;
+   paths : (string * string * string list * string) list ;
 } ;;
 
 type axis_coordinate = X | Y ;;
 
 type constructor_alternative_argument = {
-   alt_name_of_letter : string ;
+   alt_letter_name : string ;
    alt_recipient : Absolute_path.t ;
    alt_value_definitions : ((axis_coordinate * int) * variable_definition) list;
-   alt_pooints : (string * (variable_name * variable_name)) list ;
-   alt_aarcs : (string * (string * string * string)) list;
-   alt_paaths : (string * string * string list * string) list ;
+   alt_points : (string * (variable_name * variable_name)) list ;
+   alt_arcs : (string * (string * string * string)) list;
+   alt_paths : (string * string * string list * string) list ;
 } ;;
