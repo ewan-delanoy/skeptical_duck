@@ -290,7 +290,7 @@ let data_for_rotated_drawing =
 [
 
  (1,[
-  ("                 ", [ ("sel", 1); ("Jura", 7); ("Suisse", 12) ]);
+  ("                   ", [ ("sel", 1); ("sel", 5); ("Jura", 9); ("Suisse", 14) ]);
   ("               ", [ ("Rh\195\180ne", 1); ("Ain", 8); ("hsv", 13) ]);
   ("               ", [ ("Is\195\168re", 3); ("Savoie", 10) ]);
  ]);
@@ -387,9 +387,9 @@ let data_for_rotated_drawing =
 
 
  (13,[
-  ("           ", [ ("Vaucluse", 4) ]);
+  ("              ", [ ("Gard", 2); ("Vaucluse", 7) ]);
   ("            ", [ ("Gard", 1); ("bdr", 6); ("Var", 10) ]);
-  ("       ", [ ("mk", 6) ]);
+  ("           ", [ ("mk", 3); ("mk", 6); ("mk", 9) ]);
  ]);
 
 

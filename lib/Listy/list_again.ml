@@ -215,6 +215,18 @@ let rec helper_for_best_effort_combine (treated,l1,l2)=
      [] -> List.rev treated 
     |x2 :: others2 -> helper_for_best_effort_combine ((x1,x2)::treated,others1,others2) ;;
     
+let walk_list_and_remember_both_sides=function
+   []->[]
+   |u::v->
+     let rec tempf=
+    (function
+       ((graet,x,da_ober),accu)->
+       let accu2=(graet,x,da_ober)::accu in
+        match da_ober with
+       []->accu2
+      |a::b->tempf((x::graet,a,b),accu2)
+    ) in
+    tempf(([],u,v),[]);;    
 
 end ;;    
 
@@ -499,5 +511,13 @@ let universal_tridelta_list l=
 (*
 
 universal_tridelta_list [1; 2; 3; 4; 5; 6; 7] ;;
+
+*)
+
+let walk_list_and_remember_both_sides = Private.walk_list_and_remember_both_sides ;;
+
+(*
+
+walk_list_and_remember_both_sides [1; 2; 3; 4; 5; 6; 7; 8; 9; 10] ;;
 
 *)
