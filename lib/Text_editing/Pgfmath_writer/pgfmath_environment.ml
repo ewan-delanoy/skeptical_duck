@@ -9,14 +9,11 @@ open Pgfmath_types ;;
 exception Unassigned_variables of variable_name list;;
 exception Unassigned_point_name_exn of string ;;
 
-module type INTERFACE = sig 
+module type INTERFACE = sig    
 
-type t     
+val constructor : constructor_argument -> internal_environment
 
-val constructor : constructor_argument -> t
-val alternative_constructor : constructor_alternative_argument -> t
-
-val write_to_latex_file : t -> unit       
+val write_to_latex_file : internal_environment -> unit       
 
 end ;;    
 
@@ -133,14 +130,6 @@ end ;;
 
 module Unconstrained = struct 
 
-type t = { 
-   internal_letter_name : string ;
-   internal_receiver : Absolute_path.t ;
-   internal_values :  (variable_name * (variable_definition * float)) list ;
-   internal_points : (string * unnamed_point) list ;
-   internal_arcs : (string * unnamed_arc) list ; 
-   internal_paths : (string * unnamed_path) list ; 
-}  ;; 
 
 let empty_one lname rcvr= {
     internal_letter_name = lname ;
