@@ -31,5 +31,5 @@ type axis_coordinate = X | Y ;;
 type medium_variable_definition =
     Loaf of float 
    |Ab of int * int * int (* for a deduced Abscissa on a non-horizontal line*)
-   |Pa of int * int * int (* for a completed Parallelogram *)
+   |Pa of axis_coordinate * int * int * int (* for a completed Parallelogram *)
    |Re of axis_coordinate * int (* for a repeated coordinate *);;
