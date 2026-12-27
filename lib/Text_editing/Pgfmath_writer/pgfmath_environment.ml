@@ -13,7 +13,7 @@ type constructor_argument = {
    letter_name : string ;
    recipient : Absolute_path.t ;
    value_definitions : ((axis_coordinate * int) * variable_definition) list;
-   points : (string * (variable_name * variable_name)) list ;
+   points : (int * (variable_name * variable_name)) list ;
    arcs : (string * (string * string * string)) list;
    paths : (string * string * string list * string) list ;
 } ;;
@@ -25,7 +25,7 @@ val collect : constructor_argument -> unit
 
 val constructor : constructor_argument -> internal_environment
 
-val empty_constructor : Absolute_path.t -> constructor_argument
+val empty_constructor : string -> Absolute_path.t -> constructor_argument
 
 val write_to_latex_file : internal_environment -> unit   
 
@@ -221,7 +221,10 @@ let add_value_definition env (vn,vdefn) =
 
 let add_value_definitions env pairs = List.fold_left add_value_definition env pairs ;;
 
-let add_point env (point_name,(vn1,vn2)) =
+let point_name_at_index env k = (String.uppercase_ascii env.internal_letter_name)^(string_of_int k) ;; 
+
+let add_point env (point_index,(vn1,vn2)) =
+    let point_name = point_name_at_index env point_index in     
     let (fl1,fl2) = get_two_values env vn1 vn2 in 
      {
         env with 
@@ -438,10 +441,10 @@ let ocamlname_for_xyed_integer (xy,i) =
 let ocamlname_for_value_definition (xyi,vdef) = 
   "( " ^ (ocamlname_for_xyed_integer xyi) ^ " , " ^ (ocamlname_for_anonymous_value_definition vdef) ^ " )"  ;;
 
-let ocamlname_for_point (pt_name,(pt_x,pt_y)) = 
+let ocamlname_for_point (pt_index,(pt_x,pt_y)) = 
   let x = ocamlname_for_value_name pt_x 
   and y = ocamlname_for_value_name pt_y in 
-  "(\""^pt_name^"\",("^x^","^y^"))" ;;
+  "("^(string_of_int pt_index)^",("^x^","^y^"))" ;;
 
 let ocamlname_for_arc (arc_name,(pt1,pt2,pt3)) = 
   "(\""^arc_name^"\",(\""^pt1^"\",\""^pt2^"\",\""^pt3^"\"))" ;;  
@@ -509,8 +512,8 @@ end ;;
 
 let collect = Collect.collect ;;
 
-let empty_constructor ap = {
-   letter_name = "" ;
+let empty_constructor name ap = {
+   letter_name = name ;
    recipient = ap ;
    value_definitions = [];
    points = [] ;
