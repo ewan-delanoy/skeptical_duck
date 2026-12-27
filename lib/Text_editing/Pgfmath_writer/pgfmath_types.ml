@@ -28,17 +28,3 @@ type internal_environment = {
 
 type axis_coordinate = X | Y ;;
 
-
-(*
-
-
-type constructor_alternative_argument = {
-   alt_letter_name : string ;
-   alt_recipient : Absolute_path.t ;
-   alt_value_definitions : ((axis_coordinate * int) * variable_definition) list;
-   alt_points : (string * (variable_name * variable_name)) list ;
-   alt_arcs : (string * (string * string * string)) list;
-   alt_paths : (string * string * string list * string) list ;
-} ;;
-
-*)

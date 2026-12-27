@@ -12,11 +12,12 @@ exception Unassigned_point_name_exn of string ;;
 type constructor_argument = {
    letter_name : string ;
    recipient : Absolute_path.t ;
-   value_definitions : (variable_name * variable_definition) list;
+   value_definitions : ((axis_coordinate * int) * variable_definition) list;
    points : (string * (variable_name * variable_name)) list ;
    arcs : (string * (string * string * string)) list;
    paths : (string * string * string list * string) list ;
 } ;;
+
 
 module type INTERFACE = sig    
 
@@ -24,8 +25,9 @@ val collect : constructor_argument -> unit
 
 val constructor : constructor_argument -> internal_environment
 
-val write_to_latex_file : internal_environment -> unit   
+val empty_constructor : Absolute_path.t -> constructor_argument
 
+val write_to_latex_file : internal_environment -> unit   
 
 
 end ;;    
@@ -262,27 +264,20 @@ let add_paths env paths = List.fold_left add_path env paths ;;
     
 
 
+   
+
+let xy_to_string = function X->"x"  | Y -> "y" ;;     
+
 let constructor arg = 
-    let env1 = add_value_definitions (empty_one arg.letter_name arg.recipient) arg.value_definitions in 
+    let lowercase_name = String.lowercase_ascii arg.letter_name in 
+    let val_defns = Image.image (fun ((xy,k),defn)->
+     (VN((xy_to_string xy)^lowercase_name^(string_of_int k)),defn)    
+    ) arg.value_definitions in 
+    let env1 = add_value_definitions (empty_one arg.letter_name arg.recipient) val_defns in 
     let env2 = add_points env1 arg.points in 
     let env3=  add_arcs env2 arg.arcs in 
     add_paths env3 arg.paths;;
 
-(*    
-
-let xy_to_string = function X->"x"  | Y -> "y" ;;     
-
-let alternative_constructor arg = 
-    let lowercase_name = String.lowercase_ascii arg.alt_letter_name in 
-    let val_defns = Image.image (fun ((xy,k),defn)->
-     (VN((xy_to_string xy)^lowercase_name^(string_of_int k)),defn)    
-    ) arg.alt_value_definitions in 
-    let env1 = add_value_definitions (empty_one arg.alt_letter_name arg.alt_recipient) val_defns in 
-    let env2 = add_points env1 arg.alt_points in 
-    let env3=  add_arcs env2 arg.alt_arcs in 
-    add_paths env3 arg.alt_paths;;
-
-*)
 
 let has_a_digit (VN vn) = String.exists(fun c->let i=int_of_char c in (48<=i)&&(i<=57)) vn ;;     
 
@@ -434,9 +429,14 @@ let ocamlname_for_anonymous_value_definition = function
     "(CompleteParallelogram("^x1^","^x2^","^x3^"))"
    ;;
 
+let ocamlname_for_x_or_y  = function  
+   X -> "X" | Y -> "Y"  ;;
 
-let ocamlname_for_value_definition (vn,vdef) = 
-  "( " ^ (ocamlname_for_value_name vn) ^ " , " ^ (ocamlname_for_anonymous_value_definition vdef) ^ " )"  ;;
+let ocamlname_for_xyed_integer (xy,i) = 
+  "( " ^ (ocamlname_for_x_or_y xy) ^ " , " ^ (string_of_int i) ^ " )"  ;;
+
+let ocamlname_for_value_definition (xyi,vdef) = 
+  "( " ^ (ocamlname_for_xyed_integer xyi) ^ " , " ^ (ocamlname_for_anonymous_value_definition vdef) ^ " )"  ;;
 
 let ocamlname_for_point (pt_name,(pt_x,pt_y)) = 
   let x = ocamlname_for_value_name pt_x 
@@ -508,6 +508,15 @@ let collect constr =
 end ;;    
 
 let collect = Collect.collect ;;
+
+let empty_constructor ap = {
+   letter_name = "" ;
+   recipient = ap ;
+   value_definitions = [];
+   points = [] ;
+   arcs = [];
+   paths = [] ;
+} ;;
 
 end ;; 
    
