@@ -9,13 +9,28 @@ open Pgfmath_types ;;
 exception Unassigned_variables of variable_name list;;
 exception Unassigned_point_name_exn of string ;;
 
+type constructor_argument = {
+   letter_name : string ;
+   recipient : Absolute_path.t ;
+   value_definitions : (variable_name * variable_definition) list;
+   points : (string * (variable_name * variable_name)) list ;
+   arcs : (string * (string * string * string)) list;
+   paths : (string * string * string list * string) list ;
+} ;;
+
 module type INTERFACE = sig    
+
+val collect : constructor_argument -> unit    
 
 val constructor : constructor_argument -> internal_environment
 
-val write_to_latex_file : internal_environment -> unit       
+val write_to_latex_file : internal_environment -> unit   
+
+
 
 end ;;    
+
+
 
 
 module Private = struct 
@@ -245,13 +260,17 @@ let add_path env (path_description,starter,path_contents,scolor) =
 
 let add_paths env paths = List.fold_left add_path env paths ;;
     
-let xy_to_string = function X->"x"  | Y -> "y" ;; 
+
 
 let constructor arg = 
     let env1 = add_value_definitions (empty_one arg.letter_name arg.recipient) arg.value_definitions in 
     let env2 = add_points env1 arg.points in 
     let env3=  add_arcs env2 arg.arcs in 
     add_paths env3 arg.paths;;
+
+(*    
+
+let xy_to_string = function X->"x"  | Y -> "y" ;;     
 
 let alternative_constructor arg = 
     let lowercase_name = String.lowercase_ascii arg.alt_letter_name in 
@@ -262,6 +281,8 @@ let alternative_constructor arg =
     let env2 = add_points env1 arg.alt_points in 
     let env3=  add_arcs env2 arg.alt_arcs in 
     add_paths env3 arg.alt_paths;;
+
+*)
 
 let has_a_digit (VN vn) = String.exists(fun c->let i=int_of_char c in (48<=i)&&(i<=57)) vn ;;     
 
@@ -392,8 +413,101 @@ let write_to_latex_file env =
     ] in 
     ();;
       
+module Collect = struct 
+
+let ocamlname_for_string_list l = 
+   "["^(String.concat ";" (Image.image Strung.enclose l))^"]" ;;
+
+let ocamlname_for_value_name (VN n) = "(VN \"" ^ n ^ "\")" ;;
+
+let ocamlname_for_anonymous_value_definition = function 
+   Leaf(fl) -> "(Leaf " ^ (write_float fl) ^ " )"
+   |AbscissaOnNonhorizontalLine((vn_xa,vn_ya),(vn_xb,vn_yb),vn_y) ->
+     let xa = ocamlname_for_value_name vn_xa and ya = ocamlname_for_value_name vn_ya 
+     and xb = ocamlname_for_value_name vn_xb and yb = ocamlname_for_value_name vn_yb
+     and y = ocamlname_for_value_name vn_y in 
+    "(AbscissaOnNonhorizontalLine(("^xa^","^ya^"),("^xb^","^yb^"),"^y^"))"    
+   |CompleteParallelogram(vn1,vn2,vn3) ->
+     let x1 = ocamlname_for_value_name vn1 
+     and x2 = ocamlname_for_value_name vn2
+     and x3 = ocamlname_for_value_name vn3 in 
+    "(CompleteParallelogram("^x1^","^x2^","^x3^"))"
+   ;;
 
 
+let ocamlname_for_value_definition (vn,vdef) = 
+  "( " ^ (ocamlname_for_value_name vn) ^ " , " ^ (ocamlname_for_anonymous_value_definition vdef) ^ " )"  ;;
+
+let ocamlname_for_point (pt_name,(pt_x,pt_y)) = 
+  let x = ocamlname_for_value_name pt_x 
+  and y = ocamlname_for_value_name pt_y in 
+  "(\""^pt_name^"\",("^x^","^y^"))" ;;
+
+let ocamlname_for_arc (arc_name,(pt1,pt2,pt3)) = 
+  "(\""^arc_name^"\",(\""^pt1^"\",\""^pt2^"\",\""^pt3^"\"))" ;;  
+
+let ocamlname_for_path (path_description,starter,path_contents,scolor) = 
+  "(\""^path_description^"\",\""^starter^"\","^(ocamlname_for_string_list path_contents)^",\""^scolor^"\")" ;; 
+
+let ocaml_constructor_call constr= 
+ let full_path = Absolute_path.to_string constr.recipient in 
+ let subpath_in_home = Cull_string.two_sided_cutting (Sys.getenv "HOME","") full_path in 
+ let lowercase = String.lowercase_ascii constr.letter_name in 
+  String.concat "\n"
+  ([
+    "";"";"";
+    "let constructor_for_"^lowercase^" = "; 
+    "   {";
+    "      letter_name = \""^(constr.letter_name)^"\";"; 
+    "      recipient = (Absolute_path.of_string \"~"^subpath_in_home^"\") ;";
+    "      value_definitions = ["
+  ]@
+  (Image.image (fun vd->(String.make 9 ' ')^(ocamlname_for_value_definition vd)^" ;") constr.value_definitions)
+  @[ 
+    "      ];"; 
+    "      points = ["; 
+  ]@
+  (Image.image (fun pt->(String.make 9 ' ')^(ocamlname_for_point pt)^" ;") constr.points)
+  @[ 
+    "      ];";   
+    "      arcs = [";
+  ]@
+  (Image.image (fun pt->(String.make 9 ' ')^(ocamlname_for_arc pt)^" ;") constr.arcs)
+  @[ 
+    "      ];";     
+    "      paths = ["; 
+  ]@
+  (Image.image (fun pt->(String.make 9 ' ')^(ocamlname_for_path pt)^" ;") constr.paths)
+  @[ 
+    "      ];";    
+    "   } ;;";
+    "";"";
+     "let env_for_"^lowercase^" = Pgfmath_environment.constructor constructor_for_"^lowercase^"  ;;"; 
+    "";"";"";
+  ]) ;;
+
+let code_markers constr=
+  let uppercase_letter = String.uppercase_ascii constr.letter_name in
+   ("(* Code for letter "^uppercase_letter^" *)","(* End of code for letter "^uppercase_letter^" *)") ;;
+
+let write_constructor_call_to_ml_file ap constr =
+  let text = "\n\n\n"^(ocaml_constructor_call constr)^"\n\n\n"  in 
+  Replace_inside.overwrite_between_markers_inside_file 
+   ~overwriter:text (code_markers constr) ap;;
+
+let single_example_ap = Absolute_path.of_string "lib/Text_editing/Pgfmath_writer/pgfmath_example.ml" ;;
+let collected_examples_ap = Absolute_path.of_string "lib/Text_editing/Pgfmath_writer/pgfmath_collected_examples.ml" ;;
+
+let collect constr = 
+  (
+    write_constructor_call_to_ml_file collected_examples_ap constr;
+    Replace_inside.overwrite_and_dump_markers_inside_file 
+   ~overwriter:"" (code_markers constr) single_example_ap
+  ) ;; 
+
+end ;;    
+
+let collect = Collect.collect ;;
 
 end ;; 
    

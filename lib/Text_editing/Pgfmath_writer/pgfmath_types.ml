@@ -26,16 +26,11 @@ type internal_environment = {
    internal_paths : (string * unnamed_path) list ; 
 }  ;; 
 
-type constructor_argument = {
-   letter_name : string ;
-   recipient : Absolute_path.t ;
-   value_definitions : (variable_name * variable_definition) list;
-   points : (string * (variable_name * variable_name)) list ;
-   arcs : (string * (string * string * string)) list;
-   paths : (string * string * string list * string) list ;
-} ;;
-
 type axis_coordinate = X | Y ;;
+
+
+(*
+
 
 type constructor_alternative_argument = {
    alt_letter_name : string ;
@@ -45,3 +40,5 @@ type constructor_alternative_argument = {
    alt_arcs : (string * (string * string * string)) list;
    alt_paths : (string * string * string list * string) list ;
 } ;;
+
+*)

@@ -2,6 +2,105 @@ open Skeptical_duck_lib ;;
 open Needed_values ;;
 
 (************************************************************************************************************************
+ Entry 19 : Musings over extra condition on De Bruijn sequences
+************************************************************************************************************************)
+module Snip19 = struct 
+
+let i_order = Total_ordering.for_integers ;;
+let i2_order = Total_ordering.product i_order i_order ;;
+let i2_insert = Ordered.insert i2_order ;;
+let i2_mem = Ordered.mem i2_order ;;
+
+let test1_for_compatibility (li,pairs) candidate =
+   if List.length(li)<1 then true else
+   let a = List.hd li in 
+   not(i2_mem (a,candidate) pairs) ;;
+
+let test2_for_compatibility (li,pairs) candidate =
+   if List.length(li)<2 then true else
+   (candidate <> (List.nth li 1)) ;;   
+
+let test_for_compatibility data candidate = 
+    (test1_for_compatibility data candidate)
+    &&
+     (test2_for_compatibility data candidate)  ;;
+
+let effective_son_for_one (li,pairs) candidate =
+  match li with 
+  [] -> ([candidate],Ordered.empty_set) 
+  |a::others ->
+    (candidate::li,i2_insert (a,candidate) pairs)
+  ;;
+
+let sons_for_one n data =
+   List.filter_map (
+     fun candidate ->
+      if not(test_for_compatibility data candidate)
+      then None 
+      else Some(effective_son_for_one data candidate)   
+   )  (Int_range.range 1 n) ;;   
+
+let sons_for_several (n,individuals) =
+   (n,List.flatten(Image.image(sons_for_one n) individuals)) ;;   
+
+let starter n = (n,[[1;1],Ordered.singleton (1,1)])   ;;
+
+let uncurried_ff = Memoized.recursive (fun old_f (n,k)->
+   if k<3 then snd(starter n) else
+   snd(sons_for_several (n,old_f (n,k-1)))   
+) ;;
+
+let ff n k = uncurried_ff (n,k) ;;
+
+let gg = Memoized.make(fun n-> ff n (1+n*n)) ;;
+
+
+let igniter = ([5; 3; 4; 4; 3; 3; 6; 1; 5; 2; 4; 1; 3; 2; 5; 1; 4; 2; 3; 1; 2; 2; 1; 1],
+ Ordered.Se
+  [(1, 1); (1, 2); (1, 3); (1, 4); (1, 5); (1, 6); (2, 1); (2, 2); (2, 3);
+   (2, 4); (2, 5); (3, 1); (3, 2); (3, 3); (3, 4); (3, 5); (4, 1); (4, 2);
+   (4, 3); (4, 4); (5, 1); (5, 2); (6, 3)]) ;;
+
+let pp = Memoized.recursive (fun old_f k->
+   if k<=24 then [igniter] else
+   snd(sons_for_several (6,old_f (k-1)))   
+) ;;
+
+(*
+let igniter = ([3; 2; 5; 1; 4; 2; 3; 1; 2; 2; 1; 1],
+ Ordered.Se
+  [(1, 1); (1, 2); (1, 3); (1, 5); (2, 1); (2, 2); (2, 3); (2, 4); (3, 2);
+   (4, 1); (5, 2)]) ;;
+
+let pp = Memoized.recursive (fun old_f k->
+   if k<=12 then [igniter] else
+   snd(sons_for_several (6,old_f (k-1)))   
+) ;;
+
+*)
+
+(*
+let starter2 = (5,[([4; 1; 3; 2; 5; 1; 4; 2; 3; 1; 2; 2; 1; 1],
+ Ordered.Se
+  [(1, 1); (1, 2); (1, 3); (1, 4); (1, 5); (2, 1); (2, 2); (2, 3); (2, 4);
+   (3, 1); (3, 2); (4, 1); (5, 2)])
+])   ;;
+
+let pp = Memoized.recursive (fun old_f k->
+   if k<15 then snd(starter2) else
+   snd(sons_for_several (5,old_f (k-1)))   
+) ;;
+
+*)
+
+let sol4 = 
+[1; 1; 2; 2; 1; 3; 2; 4; 3; 1; 4; 2; 3; 3; 4; 4; 1] ;;
+
+let sol5= 
+[1; 1; 2; 2; 1; 3; 2; 4; 1; 5; 2; 3; 1; 4; 2; 5; 3; 3; 4; 4; 5; 5; 4; 3; 5; 1] ;; 
+end;;
+
+(************************************************************************************************************************
  Entry 18 :    Transfer large paragraph of one file to another
 ************************************************************************************************************************)
 module Snip18 = struct 

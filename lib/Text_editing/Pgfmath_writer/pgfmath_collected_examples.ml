@@ -6,10 +6,20 @@
 
 open Pgfmath_types ;;
 
+type constructor_argument = Pgfmath_environment.constructor_argument = {
+   letter_name : string ;
+   recipient : Absolute_path.t ;
+   value_definitions : (variable_name * variable_definition) list;
+   points : (string * (variable_name * variable_name)) list ;
+   arcs : (string * (string * string * string)) list;
+   paths : (string * string * string list * string) list ;
+} ;;
+
+
 let ap = Absolute_path.of_string "~/Teuliou/LaTeX/Skeudennou_gant_Tikz/Brouilhedou/Lizherennou/lizherenneg.tex" ;;
 
-
-let env_for_b = Pgfmath_environment.constructor 
+(* Code for letter B *)
+let constructor_for_b = 
 {
    letter_name = "B" ;
    recipient = ap ;
@@ -140,9 +150,11 @@ let env_for_b = Pgfmath_environment.constructor
    ]
 } ;; 
    
-  
+(* End of code for letter B *)
 
-let env_for_r = Pgfmath_environment.constructor
+(* Code for letter R *)
+
+let constructor_for_r = 
    {
       letter_name = "R";
       recipient = ap;
@@ -280,8 +292,12 @@ let env_for_r = Pgfmath_environment.constructor
    ];
    };;   
 
+(* End of code for letter R *)
 
-let env_for_ir = Pgfmath_environment.constructor 
+
+(* Code for letter IR *)
+
+let constructor_for_ir =  
    {
       letter_name = "IR";
       recipient = ap;
@@ -470,8 +486,17 @@ let env_for_ir = Pgfmath_environment.constructor
  ];
    } ;;
 
-let all = [env_for_b;env_for_r;env_for_ir] ;;
-let env_for_nl = Pgfmath_environment.constructor 
+(* End of code for letter IR *)   
+
+let env_for_b = Pgfmath_environment.constructor constructor_for_b ;;   
+
+let env_for_r = Pgfmath_environment.constructor constructor_for_r ;;   
+
+let env_for_ir = Pgfmath_environment.constructor constructor_for_ir ;;   
+
+let all_constructors = [constructor_for_b;constructor_for_r;constructor_for_ir] ;;
+let all_environments = [env_for_b;env_for_r;env_for_ir] ;;
+let constructor_for_nl = Pgfmath_environment.constructor 
    {
       letter_name = "";
       recipient = ap;
@@ -481,9 +506,3 @@ let env_for_nl = Pgfmath_environment.constructor
       paths = [];
    } ;;
 
-(*
-
-
-Pgfmath_environment.write env_for_a ;;
-
-*)
