@@ -28,3 +28,8 @@ type internal_environment = {
 
 type axis_coordinate = X | Y ;;
 
+type medium_variable_definition =
+    Loaf of float 
+   |A of int * int * int (* for a deduced Abscissa on a non-horizontal line*)
+   |P of int * int * int (* for a completed Parallelogram *)
+   |R of int (* for a repeated coordinate *);;
