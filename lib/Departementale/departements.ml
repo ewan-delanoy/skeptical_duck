@@ -669,9 +669,10 @@ let data_for_rotated_drawing =
 
 
  (45,[
-  ("               ", [ ("eel", 1); ("Essonne", 5); ("sem", 13) ]);
-  ("                 ", [ ("lec", 1); ("Loiret", 5); ("Yonne", 13) ]);
-  ("               ", [ ("Cher", 3); ("Ni\195\168vre", 9) ]);
+  ("             ", [ ("Essonne", 3); ("sem", 11) ]);
+  ("                ", [ ("eel", 1); ("Loiret", 5); ("Yonne", 12) ]);
+  ("                ", [ ("lec", 1); ("Loiret", 5); ("Yonne", 12) ]);
+  ("        <        ", [ ("Cher", 4); ("Ni\195\168vre", 11) ]);
  ]);
 
 
