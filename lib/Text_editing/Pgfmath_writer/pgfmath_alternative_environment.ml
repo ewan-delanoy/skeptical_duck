@@ -12,7 +12,7 @@ exception Unassigned_point_name_exn of string ;;
 type constructor_argument = {
    letter_name : string ;
    recipient : Absolute_path.t ;
-   value_definitions : ((axis_coordinate * int) *  medium_variable_definition) list;
+   value_definitions : ((axis_coordinate * int) * variable_definition) list;
    points : (int * (variable_name * variable_name)) list ;
    arcs : (string * (string * string * string)) list;
    paths : (string * string * string list * string) list ;
@@ -169,52 +169,54 @@ let get_value env vn =
        None -> raise(Unassigned_variables [vn])
     |Some (_,old_val) -> old_val ;;
 
-let axis_to_string = function X -> "x" | Y -> "y" ;; 
+let get_two_values env vn1 vn2 = 
+    let opts = Image.image (fun vn->(vn,List.assoc_opt vn env.internal_values)) [vn1;vn2] in 
+    let bad_opts = List.filter_map (fun (vn,opt)->if opt=None then Some vn else None) opts in
+    if bad_opts<>[]
+    then raise(Unassigned_variables bad_opts)
+    else
+    let vals = Image.image  (fun (_vn,opt)->snd(Option.get opt)) opts in 
+    (List.nth vals 0,List.nth vals 1) ;;
 
-let variable_at_pair env x_or_y k =
-  let name = String.lowercase_ascii env.internal_letter_name in 
-   VN((axis_to_string x_or_y) ^ name ^ (string_of_int k));;   
+let get_three_values env vn1 vn2 vn3 = 
+    let opts = Image.image (fun vn->(vn,List.assoc_opt vn env.internal_values)) [vn1;vn2;vn3] in 
+    let bad_opts = List.filter_map (fun (vn,opt)->if opt=None then Some vn else None) opts in
+    if bad_opts<>[]
+    then raise(Unassigned_variables bad_opts)
+    else
+    let vals = Image.image  (fun (_vn,opt)->snd(Option.get opt)) opts in 
+    (List.nth vals 0,List.nth vals 1,List.nth vals 2) ;;
 
-let get_value_at_pair env x_or_y k = get_value env (variable_at_pair env x_or_y k);;    
+let get_several_values env lv = 
+    let opts = Image.image (fun vn->(vn,List.assoc_opt vn env.internal_values)) lv in 
+    let bad_opts = List.filter_map (fun (vn,opt)->if opt=None then Some vn else None) opts in
+    if bad_opts<>[]
+    then raise(Unassigned_variables bad_opts)
+    else
+    Image.image  (fun (_vn,opt)->snd(Option.get opt)) opts ;;
 
 let get_point env pt_name =
     match List.assoc_opt pt_name env.internal_points with 
      None -> raise(Unassigned_point_name_exn(pt_name))
     |Some pt -> pt ;;
 
-
-
 let new_value  env defn = match defn with 
-    Loaf(fl) -> fl
-   |Ab(ia,ib,iy) ->
-     let xa = get_value_at_pair env X ia and ya = get_value_at_pair env Y ia
-     and xb = get_value_at_pair env X ib and yb = get_value_at_pair env Y ib
-     and y = get_value_at_pair env Y iy in 
+    Leaf(fl) -> fl
+   |AbscissaOnNonhorizontalLine((vn_xa,vn_ya),(vn_xb,vn_yb),vn_y) ->
+     let xa = get_value env vn_xa and ya = get_value env vn_ya 
+     and xb = get_value env vn_xb and yb = get_value env vn_yb
+     and y = get_value env vn_y in 
      let rate = (xb-.xa)/.(yb-.ya) in 
      rate*.(y-.ya)+.xa    
-   |Pa(axis,i1,i2,i3) ->
-     let t1 = get_value_at_pair env axis i1 
-     and t2 = get_value_at_pair env axis i2
-     and t3 = get_value_at_pair env axis i3  in 
-     t1+.(t3-.t2)
-    |Re(axis,i) -> 
-      get_value_at_pair env axis i;;
-
-let whole_point_at_index env i= (variable_at_pair env X i,variable_at_pair env Y i) ;;
-
-let internal_format_for_medium_definition env = function 
-    Loaf(fl) -> Leaf fl
-   |Ab(ia,ib,iy) -> AbscissaOnNonhorizontalLine((whole_point_at_index env ia,whole_point_at_index env ib,variable_at_pair env Y iy)) 
-   |Pa(axis,i1,i2,i3) -> CompleteParallelogram(variable_at_pair env axis i1,variable_at_pair env axis i2,variable_at_pair env axis i3)
-   |Re(axis,i) -> CompleteParallelogram(variable_at_pair env axis i,variable_at_pair env axis i,variable_at_pair env axis i) ;;
-         
-    
+   |CompleteParallelogram(vn1,vn2,vn3) ->
+     let (t1,t2,t3) = get_three_values env vn1 vn2 vn3 in 
+     t1+.(t3-.t2);;
 
 let add_value_definition env (vn,vdefn) =
     let new_val = new_value env vdefn  in
     {
         env with 
-        internal_values = (vn,(internal_format_for_medium_definition env vdefn,new_val)):: env.internal_values ;
+        internal_values = (vn,(vdefn,new_val)):: env.internal_values ;
     };;
 
 let add_value_definitions env pairs = List.fold_left add_value_definition env pairs ;;
@@ -223,8 +225,7 @@ let point_name_at_index env k = (String.uppercase_ascii env.internal_letter_name
 
 let add_point env (point_index,(vn1,vn2)) =
     let point_name = point_name_at_index env point_index in     
-    let fl1 = get_value env vn1 
-    and fl2 = get_value env vn2 in 
+    let (fl1,fl2) = get_two_values env vn1 vn2 in 
      {
         env with 
         internal_points = (point_name,UPo((vn1,vn2),(fl1,fl2))):: env.internal_points ;
@@ -417,29 +418,22 @@ let ocamlname_for_string_list l =
 
 let ocamlname_for_value_name (VN n) = "(VN \"" ^ n ^ "\")" ;;
 
-let ocamlname_for_x_or_y  = function  
-   X -> "X" | Y -> "Y"  ;;
-
 let ocamlname_for_anonymous_value_definition = function 
-   Loaf(fl) -> "(Loaf " ^ (write_float fl) ^ " )"
-   |Ab(ia,ib,iy) ->
-     let sa = string_of_int ia 
-     and sb = string_of_int ib 
-     and sy = string_of_int iy in 
-    "(Ab("^sa^","^sb^","^sy^"))"    
-   |Pa(axis,i1,i2,i3) ->
-     let sax = ocamlname_for_x_or_y axis 
-     and s1 = string_of_int i1 
-     and s2 = string_of_int i2 
-     and s3 = string_of_int i3 in 
-    "(Pa("^sax^","^s1^","^s2^","^s3^"))"
-   |Re(axis,i) ->
-     let sax = ocamlname_for_x_or_y axis 
-     and si = string_of_int i in 
-    "(Re("^sax^","^si^"))" 
+   Leaf(fl) -> "(Leaf " ^ (write_float fl) ^ " )"
+   |AbscissaOnNonhorizontalLine((vn_xa,vn_ya),(vn_xb,vn_yb),vn_y) ->
+     let xa = ocamlname_for_value_name vn_xa and ya = ocamlname_for_value_name vn_ya 
+     and xb = ocamlname_for_value_name vn_xb and yb = ocamlname_for_value_name vn_yb
+     and y = ocamlname_for_value_name vn_y in 
+    "(AbscissaOnNonhorizontalLine(("^xa^","^ya^"),("^xb^","^yb^"),"^y^"))"    
+   |CompleteParallelogram(vn1,vn2,vn3) ->
+     let x1 = ocamlname_for_value_name vn1 
+     and x2 = ocamlname_for_value_name vn2
+     and x3 = ocamlname_for_value_name vn3 in 
+    "(CompleteParallelogram("^x1^","^x2^","^x3^"))"
    ;;
 
-
+let ocamlname_for_x_or_y  = function  
+   X -> "X" | Y -> "Y"  ;;
 
 let ocamlname_for_xyed_integer (xy,i) = 
   "( " ^ (ocamlname_for_x_or_y xy) ^ " , " ^ (string_of_int i) ^ " )"  ;;
@@ -506,8 +500,7 @@ let write_constructor_call_to_ml_file ap constr =
 
 let r = Dfa_root.connectable_to_subpath Fw_big_constant.This_World.root ;;
 let single_example_ap = Absolute_path.of_string (r^"lib/Text_editing/Pgfmath_writer/pgfmath_example.ml") ;;
-let collected_examples_ap = Absolute_path.of_string (r^"lib/Text_editing/Pgfmath_writer/pgfmath_collected_examples.ml") ;;
-
+let collected_examples_ap = Absolute_path.of_string (r^"lib/Text_editing/Pgfmath_writer/pgfmath_alternative_collected_examples.ml") ;;
 
 let collect constr = 
   (
