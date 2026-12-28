@@ -147,6 +147,14 @@ end ;;
 
 module Unconstrained = struct 
 
+  module Partially_filled_points = struct 
+
+   type t = {
+    used_indices : int Ordered.ordered_list ;
+    x_coordinates : (int * unit) list ;
+   } ;;
+
+  end ;;  
 
 let empty_one lname rcvr= {
     internal_letter_name = lname ;

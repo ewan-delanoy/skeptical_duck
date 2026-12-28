@@ -27,3 +27,7 @@ type internal_environment = {
 }  ;; 
 
 type axis_coordinate = X | Y ;;
+
+type reunited_variable_description =
+   Non_repeat of variable_definition 
+  |Repeat of axis_coordinate * int ;;
