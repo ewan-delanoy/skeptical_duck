@@ -13,7 +13,7 @@ type constructor_argument = {
    letter_name : string ;
    recipient : Absolute_path.t ;
    value_definitions : ((axis_coordinate * int) * variable_definition) list;
-   points : (int * (variable_name * variable_name)) list ;
+   points : (int * ((axis_coordinate * int) * (axis_coordinate * int))) list ;
    arcs : (string * (string * string * string)) list;
    paths : (string * string * string list * string) list ;
 } ;;
@@ -164,36 +164,18 @@ let str_insert = Ordered.insert str_order ;;
 let str_singleton = Ordered.singleton ;;
 let str_sort = Ordered.sort str_order ;;
 
+let string_of_axis = function X -> "x" | Y -> "y" ;; 
+
+let vname_of_pair env axis k=(string_of_axis axis)^(String.lowercase_ascii(env.internal_letter_name))^(string_of_int k);;
+
+let variable_of_pair env axis k = VN(vname_of_pair env axis k);;
+
 let get_value env vn = 
     match List.assoc_opt vn env.internal_values with 
        None -> raise(Unassigned_variables [vn])
     |Some (_,old_val) -> old_val ;;
 
-let get_two_values env vn1 vn2 = 
-    let opts = Image.image (fun vn->(vn,List.assoc_opt vn env.internal_values)) [vn1;vn2] in 
-    let bad_opts = List.filter_map (fun (vn,opt)->if opt=None then Some vn else None) opts in
-    if bad_opts<>[]
-    then raise(Unassigned_variables bad_opts)
-    else
-    let vals = Image.image  (fun (_vn,opt)->snd(Option.get opt)) opts in 
-    (List.nth vals 0,List.nth vals 1) ;;
-
-let get_three_values env vn1 vn2 vn3 = 
-    let opts = Image.image (fun vn->(vn,List.assoc_opt vn env.internal_values)) [vn1;vn2;vn3] in 
-    let bad_opts = List.filter_map (fun (vn,opt)->if opt=None then Some vn else None) opts in
-    if bad_opts<>[]
-    then raise(Unassigned_variables bad_opts)
-    else
-    let vals = Image.image  (fun (_vn,opt)->snd(Option.get opt)) opts in 
-    (List.nth vals 0,List.nth vals 1,List.nth vals 2) ;;
-
-let get_several_values env lv = 
-    let opts = Image.image (fun vn->(vn,List.assoc_opt vn env.internal_values)) lv in 
-    let bad_opts = List.filter_map (fun (vn,opt)->if opt=None then Some vn else None) opts in
-    if bad_opts<>[]
-    then raise(Unassigned_variables bad_opts)
-    else
-    Image.image  (fun (_vn,opt)->snd(Option.get opt)) opts ;;
+let get_value_at_pair env axis k = get_value env (variable_of_pair env axis k) ;;
 
 let get_point env pt_name =
     match List.assoc_opt pt_name env.internal_points with 
@@ -209,7 +191,9 @@ let new_value  env defn = match defn with
      let rate = (xb-.xa)/.(yb-.ya) in 
      rate*.(y-.ya)+.xa    
    |CompleteParallelogram(vn1,vn2,vn3) ->
-     let (t1,t2,t3) = get_three_values env vn1 vn2 vn3 in 
+     let t1 = get_value env vn1 
+     and t2 = get_value env vn2 
+     and t3 = get_value env vn3  in 
      t1+.(t3-.t2);;
 
 let add_value_definition env (vn,vdefn) =
@@ -223,9 +207,12 @@ let add_value_definitions env pairs = List.fold_left add_value_definition env pa
 
 let point_name_at_index env k = (String.uppercase_ascii env.internal_letter_name)^(string_of_int k) ;; 
 
-let add_point env (point_index,(vn1,vn2)) =
-    let point_name = point_name_at_index env point_index in     
-    let (fl1,fl2) = get_two_values env vn1 vn2 in 
+let add_point env (point_index,((axis1,k1),(axis2,k2))) =
+    let point_name = point_name_at_index env point_index in 
+    let vn1 = variable_of_pair env axis1 k1 
+    and vn2 = variable_of_pair env axis2 k2 in   
+    let fl1 = get_value env vn1 
+    and fl2 = get_value env vn2 in   
      {
         env with 
         internal_points = (point_name,UPo((vn1,vn2),(fl1,fl2))):: env.internal_points ;
@@ -441,9 +428,9 @@ let ocamlname_for_xyed_integer (xy,i) =
 let ocamlname_for_value_definition (xyi,vdef) = 
   "( " ^ (ocamlname_for_xyed_integer xyi) ^ " , " ^ (ocamlname_for_anonymous_value_definition vdef) ^ " )"  ;;
 
-let ocamlname_for_point (pt_index,(pt_x,pt_y)) = 
-  let x = ocamlname_for_value_name pt_x 
-  and y = ocamlname_for_value_name pt_y in 
+let ocamlname_for_point (pt_index,(xyi1,xyi2)) = 
+  let x = ocamlname_for_xyed_integer xyi1 
+  and y = ocamlname_for_xyed_integer xyi2 in 
   "("^(string_of_int pt_index)^",("^x^","^y^"))" ;;
 
 let ocamlname_for_arc (arc_name,(pt1,pt2,pt3)) = 
