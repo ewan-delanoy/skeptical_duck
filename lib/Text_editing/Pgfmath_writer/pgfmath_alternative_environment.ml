@@ -504,8 +504,10 @@ let write_constructor_call_to_ml_file ap constr =
   Replace_inside.overwrite_between_markers_inside_file 
    ~overwriter:text (code_markers constr) ap;;
 
-let single_example_ap = Absolute_path.of_string "lib/Text_editing/Pgfmath_writer/pgfmath_example.ml" ;;
-let collected_examples_ap = Absolute_path.of_string "lib/Text_editing/Pgfmath_writer/pgfmath_alternative_collected_examples.ml" ;;
+let r = Dfa_root.connectable_to_subpath Fw_big_constant.This_World.root ;;
+let single_example_ap = Absolute_path.of_string (r^"lib/Text_editing/Pgfmath_writer/pgfmath_example.ml") ;;
+let collected_examples_ap = Absolute_path.of_string (r^"lib/Text_editing/Pgfmath_writer/pgfmath_collected_examples.ml") ;;
+
 
 let collect constr = 
   (
