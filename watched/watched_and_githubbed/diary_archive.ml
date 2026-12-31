@@ -2,6 +2,175 @@ open Skeptical_duck_lib ;;
 open Needed_values ;;
 
 (************************************************************************************************************************
+ Entry 20 : Musings over extra condition on De Bruijn sequences (II)
+************************************************************************************************************************)
+module Snip20 = struct 
+
+let i_order = Total_ordering.for_integers ;;
+let i_forget_order = Ordered.to_list ;;
+let i_setminus = Ordered.setminus i_order ;;
+let i_sort = Ordered.sort i_order ;;
+let i_outsert = Ordered.outsert i_order ;;
+
+let i2_order = Total_ordering.product i_order i_order ;;
+let i2_insert = Ordered.insert i2_order ;;
+let i2_mem = Ordered.mem i2_order ;;
+
+type walker = {
+  sequence : int list ;
+  pairs : (int * int) Ordered.ordered_list 
+} ;;
+
+type analysis_result = 
+  Repeated_pair of int * int 
+  |Repeated_value of int 
+  |Hedgehog1 of int *int 
+  |Too_early of int
+  |Hedgehog2 of int *int ;;
+
+let fixed_n = 6 ;;
+let all_indices = Int_range.range 1 fixed_n ;;
+
+let seemingly_reachable_neighbors w x =
+    List.filter (fun y->not(i2_mem (x,y) w.pairs)) all_indices ;;
+
+let full_indices w = 
+  List.filter (fun x->seemingly_reachable_neighbors w x=[]) all_indices ;;
+
+let test1_for_compatibility w candidate =
+   if List.length(w.sequence)<1 then None else
+   let a = List.hd w.sequence in
+   if i2_mem (a,candidate) w.pairs
+   then Some(a,candidate)
+   else None ;; 
+
+let test2_for_compatibility w candidate =
+   if List.length(w.sequence)<2 then None else
+   if candidate = (List.nth w.sequence 1)
+   then Some candidate 
+   else None ;;   
+
+let test3_for_compatibility w candidate =
+   if List.length(w.sequence)<1 then None else
+   let a1 = List.hd w.sequence in
+   if seemingly_reachable_neighbors w candidate = [a1]
+   then Some(candidate,a1)
+   else None ;;    
+
+let test4_for_compatibility w candidate =
+   if (seemingly_reachable_neighbors w candidate = []) && (List.length(w.sequence)<(fixed_n * fixed_n)) 
+   then Some(candidate)
+   else None ;;
+
+let test5_for_compatibility w candidate =
+   if (not(
+      ((List.take 1 w.sequence)=[candidate]) && 
+      (List.length(w.sequence)<(fixed_n * fixed_n)-1)
+   ))
+   then None 
+   else
+   let indices1 = seemingly_reachable_neighbors w candidate in  
+   let indices2 = List.filter (fun t->(t<>candidate)&&(seemingly_reachable_neighbors w t)<>[]) indices1 in 
+   if List.length(indices2)<>1
+   then None 
+   else 
+   let a1 = List.hd indices2 in 
+   if (seemingly_reachable_neighbors w a1=[candidate]) 
+   then Some(candidate,a1)
+   else None ;; 
+
+let full_test_for_compatibility w candidate=
+  match test1_for_compatibility w candidate with 
+  (Some(a,b)) -> Some(Repeated_pair(a,b))
+  |None -> 
+  match test2_for_compatibility w candidate with 
+   (Some(v)) -> Some(Repeated_value(v))
+  |None -> 
+  match test3_for_compatibility w candidate with 
+   (Some(a2,b2)) -> Some(Hedgehog1(a2,b2))
+  |None -> 
+  match test4_for_compatibility w candidate with 
+    (Some(v)) -> Some(Too_early(v))
+  |None -> 
+  match test5_for_compatibility w candidate with 
+   (Some(a3,b3)) -> Some(Hedgehog2(a3,b3))
+  |None ->   
+      None ;;
+
+
+
+let effective_son_for_one w candidate =
+  match w.sequence with 
+  [] -> {sequence=[candidate];pairs=Ordered.empty_set} 
+  |a::others ->
+    {sequence=candidate::w.sequence;pairs=i2_insert (a,candidate) w.pairs} 
+  ;;
+
+let sons_for_one w =
+   List.filter_map (
+    fun candidate -> match full_test_for_compatibility w candidate with 
+    None -> Some(effective_son_for_one w candidate)
+    |Some _ -> None
+   )  all_indices ;;   
+
+exception No_future of (int * analysis_result) list ;;
+
+let next w = 
+  match sons_for_one w with 
+  [] -> raise(No_future (Image.image (fun k->(k,Option.get(full_test_for_compatibility w k))) all_indices))
+  |h::others -> h ;;
+   
+
+
+let starter = {sequence=[1;1];pairs=Ordered.singleton (1,1)}   ;;
+
+let ff = Memoized.recursive (fun old_f j->
+   if j<=2 then starter else
+   next(old_f (j-1))   
+) ;;
+
+(*
+let w0 = ff 32 ;;
+
+let candidate = 6 ;;
+let indices1 = seemingly_reachable_neighbors w0 candidate ;;
+let check1 = (List.length(w0.sequence)<(fixed_n * fixed_n)-2) ;;
+let indices2 = List.filter (fun t->(seemingly_reachable_neighbors w0 t)<>[]) indices1 ;;
+let check2 = (List.mem candidate indices2) ;;
+let indices3 = List.filter (fun t->(t<>candidate)&&(seemingly_reachable_neighbors w0 t)<>[]) indices1;;
+let check3 = (List.length(indices3)=1) ;; 
+let a1 = List.hd indices3 ;;
+
+let check4 = seemingly_reachable_neighbors w a1=[candidate]
+
+let test5_for_compatibility w candidate =
+   if (not(
+      ((List.take 1 w.sequence)=[candidate]) && 
+      (List.length(w.sequence)<(fixed_n * fixed_n)-1)
+   ))
+   then None 
+   else
+   let indices1_again = seemingly_reachable_neighbors w candidate in  
+   let indices3 = List.filter (fun t->(t<>candidate)&&(seemingly_reachable_neighbors w t)<>[]) indices1_again in 
+   if List.length(indices3)<>1
+   then None 
+   else 
+   let a1 = List.hd indices3 in 
+   if (seemingly_reachable_neighbors w a1=[candidate]) 
+   then Some(candidate,a1)
+   else None ;; 
+
+*)
+
+(*
+
+#use"watched/watched_not_githubbed/jug.ml";;
+
+*)
+
+end;;
+
+(************************************************************************************************************************
  Entry 19 : Musings over extra condition on De Bruijn sequences
 ************************************************************************************************************************)
 module Snip19 = struct 

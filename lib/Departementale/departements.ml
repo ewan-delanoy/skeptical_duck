@@ -282,7 +282,7 @@ let possible_names k =
    | _ -> [full_name] ;;
 
 
-let data_for_rotated_drawing = 
+let data_for_rotated_drawing = ref(
   
 (* List for rotated drawing starts here *)
 
@@ -395,9 +395,9 @@ let data_for_rotated_drawing =
 
 
  (14,[
-  ("                  ", [ ("ma", 1); ("ma", 10); ("sm", 17) ]);
+  ("               ~   ", [ ("ma", 1); ("ma", 4); ("ma", 7); ("ma", 10); ("ma", 13); ("sm", 18) ]);
   ("                     ", [ ("Manche", 1); ("Calvados", 8); ("Eure", 17) ]);
-  ("                    ", [ ("Manche", 1); ("Orne", 9); ("Orne", 17) ]);
+  ("                 \\", [ ("Manche", 1); ("Orne", 8); ("Orne", 13) ]);
  ]);
 
 
@@ -796,9 +796,10 @@ let data_for_rotated_drawing =
 
 
  (60,[
-  ("                ", [ ("Somme", 6); ("Aisne", 12) ]);
-  ("                ", [ ("sem", 2); ("Oise", 7); ("Aisne", 12) ]);
-  ("              ", [ ("Eure", 1); ("vdo", 7); ("sem", 12) ]);
+  ("               ", [ ("Somme", 5); ("Aisne", 11) ]);
+  ("                ", [ ("sem", 3); ("Oise", 7); ("Aisne", 12) ]);
+  ("                ", [ ("Eure", 2); ("Oise", 7); ("Aisne", 12) ]);
+  ("              \\", [ ("Eure", 2); ("vdo", 7); ("sem", 11) ]);
  ]);
 
 
@@ -923,29 +924,29 @@ let data_for_rotated_drawing =
 
 
  (75,[
+  ("          ", [ ("hds", 4); ("ssd", 8) ]);
   ("             ", [ ("hds", 1); ("Paris", 5); ("ssd", 11) ]);
+  ("             ", [ ("hds", 1); ("Paris", 5); ("vdm", 11) ]);
   ("           ", [ ("hds", 4); ("vdm", 8) ]);
  ]);
 
 
 
  (76,[
-  ("                  ", [ ("ma", 7); ("ma", 11); ("Somme", 14) ]);
-  ("                  ", [ ("ma", 7); ("sm", 12); ("Oise", 15) ]);
-  ("             ", [ ("Calvados", 1); ("Eure", 10) ]);
-  ("", [  ]);
+  ("                    ", [ ("ma", 7); ("ma", 10); ("ma", 13); ("Somme", 16) ]);
+  ("                   ", [ ("ma", 7); ("sm", 10); ("sm", 13); ("Oise", 16) ]);
+  ("         ~          ", [ ("Calvados", 1); ("Eure", 12); ("Oise", 17) ]);
  ]);
 
 
 
  (77,[
-  ("                   ", [ ("Oise", 6); ("Aisne", 13) ]);
-  ("       ", [ ("vdo", 5) ]);
-  ("                      ", [ ("ssd", 5); ("Marne", 18) ]);
-  ("             ", [ ("sem", 11) ]);
-  ("                 ", [ ("vdm", 5) ]);
-  ("                      ", [ ("Essonne", 1); ("Aube", 19) ]);
-  ("                 ", [ ("Loiret", 5); ("Yonne", 13) ]);
+  ("                 /", [ ("Oise", 6); ("Aisne", 11) ]);
+  ("                     ", [ ("vdo", 5); ("sem", 9); ("sem", 13); ("Marne", 17) ]);
+  ("                      ", [ ("ssd", 5); ("sem", 9); ("sem", 13); ("Marne", 17) ]);
+  ("                             ", [ ("vdm", 5); ("sem", 9); ("sem", 13); ("Aube", 17) ]);
+  ("                     ", [ ("Essonne", 1); ("sem", 9); ("sem", 13); ("Aube", 17) ]);
+  ("                 \\", [ ("Loiret", 5); ("Yonne", 12) ]);
  ]);
 
 
@@ -1097,11 +1098,10 @@ let data_for_rotated_drawing =
 
 
 (* List for rotated drawing ends here *)
-
-;;
+);;
 
 let get_data_for_rotated_drawing k =
-   match List.assoc_opt k data_for_rotated_drawing with 
+   match List.assoc_opt k (!data_for_rotated_drawing) with 
    None -> []
    |Some data -> data ;;
 
@@ -1199,8 +1199,9 @@ let compute_and_register_new_data_for_departement departement_nbr =
   let new_data = Image.image (fun pair->
     if (fst pair)=departement_nbr 
     then (departement_nbr,decomposed_lines2)
-    else pair) data_for_rotated_drawing in 
+    else pair) (!data_for_rotated_drawing) in 
     let ordered_new_data = Ordered.to_list (Ordered.sort order_on_final_pairs new_data) in 
+  let _ = (data_for_rotated_drawing:=ordered_new_data) in   
   write_final_pairs_list ordered_new_data 
   ("(* List for rotated drawing starts here *)","(* List for rotated drawing ends here *)") 
   (Absolute_path.of_string "lib/Departementale/departements.ml");; 

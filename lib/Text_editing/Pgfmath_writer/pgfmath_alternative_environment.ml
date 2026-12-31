@@ -146,15 +146,7 @@ data_for_circle_arc example ;;
 end ;;    
 
 module Unconstrained = struct 
-
-  module Partially_filled_points = struct 
-
-   type t = {
-    used_indices : int Ordered.ordered_list ;
-    x_coordinates : (int * unit) list ;
-   } ;;
-
-  end ;;  
+  
 
 let empty_one lname rcvr= {
     internal_letter_name = lname ;
@@ -171,6 +163,9 @@ let str_forget_order = Ordered.to_list ;;
 let str_insert = Ordered.insert str_order ;;
 let str_singleton = Ordered.singleton ;;
 let str_sort = Ordered.sort str_order ;;
+
+let i_order = Total_ordering.for_integers ;;
+let i_insert = Ordered.insert i_order ;;
 
 let string_of_axis = function X -> "x" | Y -> "y" ;; 
 
@@ -204,29 +199,125 @@ let new_value  env defn = match defn with
      and t3 = get_value env vn3  in 
      t1+.(t3-.t2);;
 
-let add_value_definition env (vn,vdefn) =
-    let new_val = new_value env vdefn  in
-    {
-        env with 
-        internal_values = (vn,(vdefn,new_val)):: env.internal_values ;
-    };;
-
-let add_value_definitions env pairs = List.fold_left add_value_definition env pairs ;;
-
 let point_name_at_index env k = (String.uppercase_ascii env.internal_letter_name)^(string_of_int k) ;; 
 
-let add_point env (point_index,((axis1,k1),(axis2,k2))) =
+let old_style_point_from_compact_form env (point_index,((axis1,k1),(axis2,k2))) =
     let point_name = point_name_at_index env point_index in 
     let vn1 = variable_of_pair env axis1 k1 
     and vn2 = variable_of_pair env axis2 k2 in   
     let fl1 = get_value env vn1 
     and fl2 = get_value env vn2 in   
-     {
-        env with 
-        internal_points = (point_name,UPo((vn1,vn2),(fl1,fl2))):: env.internal_points ;
-    };;
+     (point_name,UPo((vn1,vn2),(fl1,fl2)));; 
 
-let add_points env points = List.fold_left add_point env points ;;
+ let convert_reunited_to_compact_pair original_pair = function
+    Repeat (axis2,k2) -> (axis2,k2) 
+    |Non_repeat _ -> original_pair ;;    
+
+ let convert_mixed_point_to_old_style_point env (k,(x_content,y_content)) = 
+    old_style_point_from_compact_form env
+    (k,(convert_reunited_to_compact_pair (X,k) x_content,
+        convert_reunited_to_compact_pair (Y,k) y_content)) ;;     
+
+ module Partially_filled_points = struct 
+
+   type t = {
+    used_indices : int Ordered.ordered_list ;
+    x_coordinates : (int * reunited_variable_description) list ;
+    y_coordinates : (int * reunited_variable_description) list ;
+   } ;;
+
+   let empty_one = {
+     used_indices = Ordered.empty_set ;
+     x_coordinates = [] ;
+     y_coordinates = [] ;
+   } ;;
+
+   let add_x_coordinate pfp k rvd = {
+      pfp with 
+      used_indices = i_insert k pfp.used_indices ;
+      x_coordinates = (k,rvd) :: pfp.x_coordinates ;
+   } ;;
+
+   let add_y_coordinate pfp k rvd = {
+      pfp with 
+      used_indices = i_insert k pfp.used_indices ;
+      y_coordinates = (k,rvd) :: pfp.y_coordinates ;
+   } ;;
+
+   let add_coordinate pfp k axis rvd = match axis with 
+     X -> add_x_coordinate pfp k rvd 
+    |Y -> add_y_coordinate pfp k rvd ;;
+
+   let add_nonrepeat_coordinate pfp k axis nonrep =
+       add_coordinate pfp k axis (Non_repeat nonrep) ;;
+
+   let add_repeat_coordinate_perhaps pfp k axis (axis2,k2) =
+     if (axis2,k2) = (axis,k)
+     then pfp 
+     else add_coordinate pfp k axis (Repeat(axis2,k2)) ;;    
+
+  let add_value_definition pfp ((axis,k),vdefn) =
+    add_nonrepeat_coordinate pfp k axis vdefn;;
+
+  let add_value_definitions env pairs = List.fold_left add_value_definition env pairs ;;
+  
+   let add_point pfp (point_index,((axis_x,kx),(axis_y,ky))) = 
+    let pfp1 = add_repeat_coordinate_perhaps pfp point_index X (axis_x,kx) in 
+    add_repeat_coordinate_perhaps pfp1 point_index Y (axis_y,ky);;
+
+  let add_points env points = List.fold_left add_point env points ;;
+  
+  exception  Get_coordinate_exn of axis_coordinate * int ;;
+
+  let get_x_coordinate pfp k = match List.assoc_opt k pfp.x_coordinates with 
+     Some answer -> answer 
+     | None -> raise(Get_coordinate_exn(X,k)) ;;
+
+  let get_y_coordinate pfp k = match List.assoc_opt k pfp.y_coordinates with 
+     Some answer -> answer 
+     | None -> raise(Get_coordinate_exn(Y,k)) ;; 
+
+  let add_optional_pair_to_intermediate_value_list env l (axis,k) coord = match coord with 
+    Repeat _ -> l 
+    |Non_repeat nonrep -> 
+      let vn = variable_of_pair env axis k in 
+      (vn,nonrep) :: l ;;  
+
+  let is_a_deduced_abscissa = function 
+    Repeat _ -> false 
+    |Non_repeat defn -> match defn with 
+      AbscissaOnNonhorizontalLine(_,_,_) -> true 
+      |CompleteParallelogram(_,_,_)
+      |Leaf(_) ->  false ;;
+
+  let add_mixed_point_to_intermediate_value_list env l (k,(x_content,y_content)) =
+    (* subtlety : Yk needs to be computed before Xk, when we have a deduced abscissa *)
+    let (first_coord,first_content,second_coord,second_content) = (
+      if is_a_deduced_abscissa x_content 
+       then ((Y,k),y_content,(X,k),x_content)
+       else ((X,k),x_content,(Y,k),y_content)
+    ) in 
+    let l1 = add_optional_pair_to_intermediate_value_list env l first_coord first_content in
+    add_optional_pair_to_intermediate_value_list env l1 second_coord second_content ;;
+
+  let convert_mixed_points_to_intermediate_values_list env mixed_points=
+    List.rev(List.fold_left (add_mixed_point_to_intermediate_value_list env) [] mixed_points);;
+
+  let finish env pfp =
+     let indices = Ordered.to_list pfp.used_indices in 
+     let mixed_points = Image.image (
+       fun k->(k,(get_x_coordinate pfp k,get_y_coordinate pfp k))
+     ) indices in 
+     (
+       convert_mixed_points_to_intermediate_values_list env mixed_points,
+       mixed_points
+     ) ;;
+
+
+
+  end ;;  
+
+
 
 let add_arc env (arc_name,pt_names) = 
     let (pt_name1,pt_name2,pt_name3) = pt_names in 
@@ -261,18 +352,28 @@ let add_path env (path_description,starter,path_contents,scolor) =
 let add_paths env paths = List.fold_left add_path env paths ;;
     
 
-
+exception Add_intermediate_value_exn of variable_name * variable_definition ;;
    
+let add_intermediate_value env (vn,vdefn) =
+    try (let new_val = new_value env vdefn  in
+    {
+        env with 
+        internal_values = (vn,(vdefn,new_val)):: env.internal_values ;
+    }) with 
+    _ -> raise(Add_intermediate_value_exn(vn,vdefn));;
 
-let xy_to_string = function X->"x"  | Y -> "y" ;;     
+let add_intermediate_values env pairs = List.fold_left add_intermediate_value env pairs ;;  
 
 let constructor arg = 
-    let lowercase_name = String.lowercase_ascii arg.letter_name in 
-    let val_defns = Image.image (fun ((xy,k),defn)->
-     (VN((xy_to_string xy)^lowercase_name^(string_of_int k)),defn)    
-    ) arg.value_definitions in 
-    let env1 = add_value_definitions (empty_one arg.letter_name arg.recipient) val_defns in 
-    let env2 = add_points env1 arg.points in 
+    let env0 = empty_one arg.letter_name arg.recipient 
+    and pfp0 = Partially_filled_points.empty_one in 
+    let pfp1 = Partially_filled_points.add_value_definitions pfp0 arg.value_definitions in 
+    let pfp2 = Partially_filled_points.add_points pfp1 arg.points in 
+    let (intermediate_values,intermediate_points) = Partially_filled_points.finish env0 pfp2 in 
+    let env1 = add_intermediate_values env0 intermediate_values in 
+    let env2 = {env1 with
+     internal_points = List.rev_map (convert_mixed_point_to_old_style_point env1) intermediate_points ;
+    } in 
     let env3=  add_arcs env2 arg.arcs in 
     add_paths env3 arg.paths;;
 
