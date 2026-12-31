@@ -768,14 +768,14 @@ let u2 = Ordered.to_list(Ordered.sort haddock_order u1) ;;
 
 let pre_u3 = List.filter (fun (dep,l)->dep<200) u2 ;;
 
-let unordered_treated_indices = Image.image fst (Departements.Private.data_for_rotated_drawing) ;;
+let unordered_treated_indices = Image.image fst (!(Departements.Private.data_for_rotated_drawing)) ;;
 let already_treated_indices = Ordered.to_list (Ordered.sort Total_ordering.for_integers unordered_treated_indices) ;;
 let check_treated_indices = 
  List.filter (fun k->
    List.length(List.filter(fun j->j=k) unordered_treated_indices)>1 
  )already_treated_indices ;; 
 
-let li1 = Departements.Private.data_for_rotated_drawing ;;
+let li1 = (!(Departements.Private.data_for_rotated_drawing)) ;;
 
 let check_li1 = List.filter_map (fun (k,l)->
    let temp = List.flatten(Image.image snd l) in  
@@ -805,7 +805,7 @@ let dep_nbr_current_val () = fst(List.nth u3 ((!ref_for_index_in_u3)-1)) ;;
 
 let departements_ap = Absolute_path.of_string "lib/Departementale/departements.ml";;
 
-let walker = ref Departements.Private.data_for_rotated_drawing ;;
+let walker = ref (!Departements.Private.data_for_rotated_drawing) ;;
 
 
 
