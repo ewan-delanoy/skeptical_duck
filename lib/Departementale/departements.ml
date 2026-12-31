@@ -501,10 +501,11 @@ let data_for_rotated_drawing = ref(
 
 
  (27,[
-  ("                     ", [ ("ma", 7); ("sm", 12); ("Oise", 18) ]);
-  ("                     ", [ ("Calvados", 1); ("vdo", 18) ]);
-  ("               ", [ ("Eure", 12) ]);
-  ("                          ", [ ("Orne", 5); ("eel", 13); ("Yvelines", 19) ]);
+  ("       >        ", [ ("ma", 5); ("sm", 10); ("sm", 13) ]);
+  ("                   ", [ ("Calvados", 1); ("Eure", 10); ("Oise", 15) ]);
+  ("                 ", [ ("Calvados", 1); ("Eure", 10); ("vdo", 15) ]);
+  ("                      ", [ ("Orne", 5); ("Eure", 10); ("Yvelines", 15) ]);
+  ("               ", [ ("Orne", 8); ("eel", 13) ]);
  ]);
 
 
@@ -797,7 +798,7 @@ let data_for_rotated_drawing = ref(
 
  (60,[
   ("               ", [ ("Somme", 5); ("Aisne", 11) ]);
-  ("                ", [ ("sem", 3); ("Oise", 7); ("Aisne", 12) ]);
+  ("                ", [ ("sm", 4); ("Oise", 7); ("Aisne", 12) ]);
   ("                ", [ ("Eure", 2); ("Oise", 7); ("Aisne", 12) ]);
   ("              \\", [ ("Eure", 2); ("vdo", 7); ("sem", 11) ]);
  ]);
@@ -1013,15 +1014,15 @@ let data_for_rotated_drawing = ref(
  (85,[
   ("           ", [ ("la", 1); ("mel", 5); ("mel", 9) ]);
   ("             ", [ ("ma", 1); ("Vend\195\169e", 4); ("ds", 12) ]);
-  ("            ", [ ("ma", 1); ("ma", 5); ("cm", 8); ("cm", 11) ]);
+  ("              ", [ ("ma", 1); ("ma", 4); ("cm", 7); ("cm", 10); ("cm", 13) ]);
  ]);
 
 
 
  (86,[
-  ("             ", [ ("mel", 7); ("iel", 11) ]);
-  ("                ", [ ("ds", 1); ("Vienne", 5); ("Indre", 12) ]);
-  ("                    ", [ ("Charente", 4); ("hv", 13) ]);
+  ("     >     /", [ ("mel", 2); ("iel", 8) ]);
+  ("               ", [ ("ds", 1); ("Vienne", 4); ("Indre", 11) ]);
+  ("                  ", [ ("Charente", 2); ("hv", 11) ]);
  ]);
 
 
@@ -1035,17 +1036,18 @@ let data_for_rotated_drawing = ref(
 
 
  (88,[
-  ("               ", [ ("Meuse", 1); ("mem", 9); ("br", 14) ]);
-  ("               ", [ ("hm", 4); ("Vosges", 7); ("hr", 14) ]);
-  ("               ", [ ("hsn", 6); ("tdb", 13) ]);
+  ("            ", [ ("Meuse", 1); ("mem", 7); ("br", 11) ]);
+  ("            ", [ ("hm", 1); ("Vosges", 4); ("hr", 11) ]);
+  ("      <    ", [ ("hsn", 3); ("tdb", 9) ]);
  ]);
 
 
 
  (89,[
-  ("          ", [ ("sem", 7) ]);
+  ("             ", [ ("sem", 6); ("Aube", 10) ]);
   ("                 ", [ ("Loiret", 1); ("Yonne", 8); ("Aube", 14) ]);
-  ("               ", [ ("Ni\195\168vre", 5); ("cdo", 13) ]);
+  ("                ", [ ("Loiret", 1); ("Yonne", 8); ("cdo", 14) ]);
+  ("    /         \\", [ ("Ni\195\168vre", 7) ]);
  ]);
 
 
@@ -1059,43 +1061,44 @@ let data_for_rotated_drawing = ref(
 
 
  (91,[
-  ("                ", [ ("Yvelines", 1); ("hds", 10); ("vdm", 14) ]);
+  ("                    ", [ ("Yvelines", 1); ("hds", 10); ("vdm", 14); ("sem", 18) ]);
   ("                    ", [ ("Yvelines", 1); ("Essonne", 10); ("sem", 18) ]);
-  ("                    ", [ ("eel", 6); ("Loiret", 10); ("sem", 18) ]);
+  ("                    ", [ ("eel", 6); ("Essonne", 10); ("sem", 18) ]);
+  ("       /         \\  ", [ ("Loiret", 10) ]);
  ]);
 
 
 
  (92,[
-  ("             ", [ ("vdo", 11) ]);
-  ("               ", [ ("ssd", 13) ]);
-  ("                   ", [ ("Yvelines", 1); ("hds", 11); ("Paris", 15) ]);
-  ("               ", [ ("vdm", 13) ]);
+  ("              ", [ ("vdo", 8); ("vdo", 12) ]);
+  ("                ", [ ("Yvelines", 1); ("hds", 10); ("ssd", 14) ]);
+  ("                  ", [ ("Yvelines", 1); ("hds", 10); ("Paris", 14) ]);
+  ("                ", [ ("Yvelines", 1); ("hds", 10); ("vdm", 14) ]);
   ("                  ", [ ("Essonne", 8) ]);
  ]);
 
 
 
  (93,[
-  ("            ", [ ("vdo", 1); ("sem", 10) ]);
-  ("        ", [ ("ssd", 6) ]);
-  ("                 ", [ ("hds", 1); ("Paris", 5); ("vdm", 11) ]);
-  ("", [  ]);
+  ("                 ", [ ("vdo", 5); ("vdo", 9) ]);
+  ("             ", [ ("hds", 3); ("ssd", 7); ("sem", 11) ]);
+  ("             ", [ ("Paris", 1); ("ssd", 7); ("sem", 11) ]);
+  ("              ", [ ("Paris", 2); ("vdm", 8) ]);
  ]);
 
 
 
  (94,[
   ("         ", [ ("Paris", 1); ("ssd", 7) ]);
-  ("              ", [ ("hds", 1); ("vdm", 7); ("sem", 11) ]);
-  ("           ", [ ("Essonne", 5) ]);
+  ("            ", [ ("hds", 1); ("vdm", 5); ("sem", 9) ]);
+  ("         ", [ ("Essonne", 3) ]);
  ]);
 
 
 
  (95,[
-  ("                  ", [ ("Eure", 4); ("Oise", 14) ]);
-  ("                   ", [ ("vdo", 10); ("sem", 17) ]);
+  ("              ", [ ("Eure", 1); ("Oise", 6); ("Oise", 11) ]);
+  ("            ", [ ("Eure", 1); ("vdo", 6); ("sem", 10) ]);
   ("                    ", [ ("Yvelines", 1); ("hds", 10); ("ssd", 14) ]);
  ]);]
 
@@ -1129,11 +1132,11 @@ let content_of_full_drawing dep_nbr =
     let adapted_data = Image.image (fun (line,all_modifiers)->
         Strung.put_words_on_line line all_modifiers 
     ) original_data in 
-    String.concat "\n" (stars :: (adapted_data @ [stars])) ;;
+    String.concat "\n" adapted_data  ;;
 
 let display_full_drawing dep_nbr = 
    let text = content_of_full_drawing dep_nbr in 
-    print_string("\n\n\n"^(content_of_full_drawing dep_nbr)^"\n\n\n") ;;
+    print_string("\n\n\n"^stars^"\n"^text^"\n"^stars^"\n\n\n") ;;
 
 let table1_for_nn = Image.image (fun (k,n)->(n,k)) indexed_names ;;
 
@@ -1225,8 +1228,8 @@ let change_drawing_for_departement_number dep_nbr =
 let display_full_drawing_and_copy dep_nbr = 
   let text = content_of_full_drawing dep_nbr in 
   (
-    Io.overwrite_with (text^"\n\n\n")
-    print_string("\n\n\n"^text^"\n\n\n"); 
+    Io.overwrite_with Change_drawing.drawing_ap (text^"\n\n\n");
+    print_string("\n\n\n"^stars^"\n"^text^"\n"^stars^"\n\n\n"); 
   ) ;;
 
 end ;;  
@@ -1235,7 +1238,7 @@ let abbreviated_name = Private.abbreviated_name ;;
 let abbreviations = Private.abbreviations ;;
 let from_southeast_to_northwest = Private.from_southeast_to_northwest ;;
 
-let full_drawing = Private.full_drawing ;;
+let full_drawing = Private.display_full_drawing_and_copy ;;
 let get_name = Private.get_name ;;
 
 let graph = Undirected_graph.make_from_indexation_and_neighbors Private.indexed_names Private.rotating_neighbors;;
