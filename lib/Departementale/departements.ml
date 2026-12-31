@@ -952,15 +952,16 @@ let data_for_rotated_drawing = ref(
 
 
  (78,[
-  ("                ", [ ("Eure", 1); ("vdo", 8); ("hds", 14) ]);
-  ("            ", [ ("Yvelines", 5) ]);
-  ("                 ", [ ("eel", 3); ("Essonne", 9) ]);
+  ("                ", [ ("Eure", 1); ("vdo", 6); ("vdo", 10); ("vdo", 14) ]);
+  ("                 ", [ ("Eure", 1); ("Yvelines", 6); ("hds", 15) ]);
+  ("                 ", [ ("eel", 2); ("Yvelines", 6); ("hds", 15) ]);
+  ("                ", [ ("eel", 4); ("Essonne", 8) ]);
  ]);
 
 
 
  (79,[
-  ("          ", [ ("mel", 8) ]);
+  ("             ", [ ("mel", 7); ("mel", 11) ]);
   ("                  ", [ ("Vend\195\169e", 2); ("ds", 10); ("Vienne", 13) ]);
   ("                 ", [ ("cm", 7); ("Charente", 10) ]);
  ]);
@@ -977,16 +978,18 @@ let data_for_rotated_drawing = ref(
 
  (81,[
   ("             ", [ ("teg", 2); ("Aveyron", 6) ]);
-  ("                ", [ ("hg", 1); ("Tarn", 4); ("H\195\169rault", 9) ]);
-  ("        ", [ ("Aude", 4) ]);
+  ("                ", [ ("teg", 1); ("Tarn", 5); ("Aveyron", 10) ]);
+  ("                 ", [ ("hg", 2); ("Tarn", 5); ("H\195\169rault", 10) ]);
+  ("  /      \\", [ ("Aude", 5) ]);
  ]);
 
 
 
  (82,[
-  ("        ", [ ("Lot", 6) ]);
-  ("                 ", [ ("leg", 2); ("teg", 6); ("Aveyron", 11) ]);
-  ("              ", [ ("Gers", 1); ("hg", 7); ("Tarn", 11) ]);
+  ("   \\     /", [ ("Lot", 6) ]);
+  ("                ", [ ("leg", 2); ("teg", 6); ("Aveyron", 10) ]);
+  ("             ", [ ("Gers", 1); ("teg", 6); ("Tarn", 10) ]);
+  ("             ", [ ("Gers", 2); ("hg", 7); ("Tarn", 10) ]);
  ]);
 
 
@@ -1000,9 +1003,9 @@ let data_for_rotated_drawing = ref(
 
 
  (84,[
-  ("                ", [ ("Ard\195\168che", 1); ("Dr\195\180me", 11) ]);
+  ("         >        /", [ ("Ard\195\168che", 1); ("Dr\195\180me", 12) ]);
   ("                     ", [ ("Gard", 3); ("Vaucluse", 9); ("adhp", 18) ]);
-  ("                    ", [ ("Gard", 3); ("bdr", 12); ("Var", 18) ]);
+  ("     /             <    ", [ ("bdr", 8); ("bdr", 12); ("bdr", 16); ("Var", 22) ]);
  ]);
 
 
@@ -1121,12 +1124,16 @@ let partial_drawing dep_nbr k =
     ) original_data in 
     stars :: (adapted_data @ [stars]) ;;
 
-let full_drawing dep_nbr = 
+let content_of_full_drawing dep_nbr = 
     let original_data = get_data_for_rotated_drawing dep_nbr  in 
     let adapted_data = Image.image (fun (line,all_modifiers)->
         Strung.put_words_on_line line all_modifiers 
     ) original_data in 
-    print_string("\n\n\n"^(String.concat "\n" (stars :: (adapted_data @ [stars])))^"\n\n\n") ;;
+    String.concat "\n" (stars :: (adapted_data @ [stars])) ;;
+
+let display_full_drawing dep_nbr = 
+   let text = content_of_full_drawing dep_nbr in 
+    print_string("\n\n\n"^(content_of_full_drawing dep_nbr)^"\n\n\n") ;;
 
 let table1_for_nn = Image.image (fun (k,n)->(n,k)) indexed_names ;;
 
@@ -1191,8 +1198,10 @@ let remove_silly_pairs_at_the_beginning l =
 let remove_silly_pairs_at_the_end l = 
    List.rev (remove_silly_pairs_at_the_beginning(List.rev l)) ;;     
 
+let drawing_ap = Absolute_path.of_string "nonml_files/nongithubbed_nonml_files/drawing.txt" ;;
+
 let compute_and_register_new_data_for_departement departement_nbr = 
-  let drawing1 = Io.read_whole_file (Absolute_path.of_string "nonml_files/nongithubbed_nonml_files/drawing.txt")  in 
+  let drawing1 = Io.read_whole_file drawing_ap  in 
   let lines1 = Lines_in_text.lines drawing1 in 
   let decomposed_lines1 = Image.image Strung.extract_words_from_line lines1 in 
   let decomposed_lines2 = remove_silly_pairs_at_the_end decomposed_lines1 in 
@@ -1209,7 +1218,16 @@ let compute_and_register_new_data_for_departement departement_nbr =
   end ;;
 
 
-let change_drawing_for_departement_number = Change_drawing.compute_and_register_new_data_for_departement ;;
+let change_drawing_for_departement_number dep_nbr = 
+  let _ = Change_drawing.compute_and_register_new_data_for_departement dep_nbr in 
+  display_full_drawing dep_nbr ;;
+
+let display_full_drawing_and_copy dep_nbr = 
+  let text = content_of_full_drawing dep_nbr in 
+  (
+    Io.overwrite_with (text^"\n\n\n")
+    print_string("\n\n\n"^text^"\n\n\n"); 
+  ) ;;
 
 end ;;  
 
