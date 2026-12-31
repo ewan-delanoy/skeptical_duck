@@ -13,7 +13,8 @@ type constructor_argument = {
    letter_name : string ;
    recipient : Absolute_path.t ;
    value_definitions : ((axis_coordinate * int) * variable_definition) list;
-   points : (int * ((axis_coordinate * int) * (axis_coordinate * int))) list ;
+   total_number_of_points : int ;
+   half_points : ((axis_coordinate * int) * (axis_coordinate * int)) list ;
    arcs : (string * (string * string * string)) list;
    paths : (string * string * string list * string) list ;
 } ;;
@@ -258,13 +259,25 @@ let add_paths env paths = List.fold_left add_path env paths ;;
 
 let xy_to_string = function X->"x"  | Y -> "y" ;;     
 
+let get_axi_pair half_pts axis k =
+  match List.assoc_opt (axis,k) half_pts with 
+  None -> (axis,k)
+  |Some(axis2,k2) -> (axis2,k2) ;; 
+
+let points_as_indexed_axi_pairs arg =
+   Int_range.scale (
+    fun k ->
+       (k,(get_axi_pair arg.half_points X k,get_axi_pair arg.half_points Y k))
+   ) 1 arg.total_number_of_points ;;
+
 let constructor arg = 
     let lowercase_name = String.lowercase_ascii arg.letter_name in 
     let val_defns = Image.image (fun ((xy,k),defn)->
      (VN((xy_to_string xy)^lowercase_name^(string_of_int k)),defn)    
     ) arg.value_definitions in 
     let env1 = add_value_definitions (empty_one arg.letter_name arg.recipient) val_defns in 
-    let env2 = add_points env1 arg.points in 
+    let axi_pairs = points_as_indexed_axi_pairs arg in 
+    let env2 = add_points env1 axi_pairs in 
     let env3=  add_arcs env2 arg.arcs in 
     add_paths env3 arg.paths;;
 
@@ -433,6 +446,11 @@ let ocamlname_for_point (pt_index,(xyi1,xyi2)) =
   and y = ocamlname_for_xyed_integer xyi2 in 
   "("^(string_of_int pt_index)^",("^x^","^y^"))" ;;
 
+let ocamlname_for_half_point (xyi1,xyi2) = 
+  let x = ocamlname_for_xyed_integer xyi1 
+  and y = ocamlname_for_xyed_integer xyi2 in 
+  "("^x^","^y^")" ;;
+
 let ocamlname_for_arc (arc_name,(pt1,pt2,pt3)) = 
   "(\""^arc_name^"\",(\""^pt1^"\",\""^pt2^"\",\""^pt3^"\"))" ;;  
 
@@ -455,11 +473,12 @@ let ocaml_constructor_call constr=
   (Image.image (fun vd->(String.make 9 ' ')^(ocamlname_for_value_definition vd)^" ;") constr.value_definitions)
   @[ 
     "      ];"; 
-    "      points = ["; 
+    "      total_number_of_points = "^(string_of_int constr.total_number_of_points)^";"; 
+    "      half_points = ["; 
   ]@
-  (Image.image (fun pt->(String.make 9 ' ')^(ocamlname_for_point pt)^" ;") constr.points)
+  (Image.image (fun pt->(String.make 9 ' ')^(ocamlname_for_half_point pt)^" ;") constr.half_points)
   @[ 
-    "      ];";   
+    "      ];";  
     "      arcs = [";
   ]@
   (Image.image (fun pt->(String.make 9 ' ')^(ocamlname_for_arc pt)^" ;") constr.arcs)
@@ -504,7 +523,8 @@ let empty_constructor name ap = {
    letter_name = name ;
    recipient = ap ;
    value_definitions = [];
-   points = [] ;
+   total_number_of_points = 0;
+   half_points = [] ;
    arcs = [];
    paths = [] ;
 } ;;
