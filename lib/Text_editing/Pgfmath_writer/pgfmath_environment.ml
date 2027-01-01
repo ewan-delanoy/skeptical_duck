@@ -12,9 +12,8 @@ exception Unassigned_point_name_exn of string ;;
 type constructor_argument = {
    letter_name : string ;
    recipient : Absolute_path.t ;
-   value_definitions : ((axis_coordinate * int) * variable_definition) list;
    total_number_of_points : int ;
-   half_points : ((axis_coordinate * int) * (axis_coordinate * int)) list ;
+   unified_points : ((axis_coordinate * int) * reunited_variable_description) list ;
    arcs : (string * (string * string * string)) list;
    paths : (string * string * string list * string) list ;
 } ;;
@@ -264,19 +263,28 @@ let get_axi_pair half_pts axis k =
   None -> (axis,k)
   |Some(axis2,k2) -> (axis2,k2) ;; 
 
-let points_as_indexed_axi_pairs arg =
+let rec separate_repeaters_from_nonrepeaters (accu_for_nonrepeaters,accu_for_repeaters,unified_points) =
+  match unified_points with 
+  [] -> (List.rev accu_for_nonrepeaters,List.rev accu_for_repeaters)
+  |(axi_pair,unified_descr) :: other_unified_points ->
+    match unified_descr with 
+    Non_repeat (vdef) ->  separate_repeaters_from_nonrepeaters ((axi_pair,vdef)::accu_for_nonrepeaters,accu_for_repeaters,other_unified_points)
+  |Repeat(ax,k) -> separate_repeaters_from_nonrepeaters (accu_for_nonrepeaters,(axi_pair,(ax,k))::accu_for_repeaters,other_unified_points)  ;;
+
+let points_as_indexed_axi_pairs half_points total_number_of_points =
    Int_range.scale (
     fun k ->
-       (k,(get_axi_pair arg.half_points X k,get_axi_pair arg.half_points Y k))
-   ) 1 arg.total_number_of_points ;;
+       (k,(get_axi_pair half_points X k,get_axi_pair half_points Y k))
+   ) 1 total_number_of_points ;;
 
 let constructor arg = 
     let lowercase_name = String.lowercase_ascii arg.letter_name in 
+    let (value_definitions,half_points) = separate_repeaters_from_nonrepeaters ([],[],arg.unified_points) in 
     let val_defns = Image.image (fun ((xy,k),defn)->
      (VN((xy_to_string xy)^lowercase_name^(string_of_int k)),defn)    
-    ) arg.value_definitions in 
+    ) value_definitions in 
     let env1 = add_value_definitions (empty_one arg.letter_name arg.recipient) val_defns in 
-    let axi_pairs = points_as_indexed_axi_pairs arg in 
+    let axi_pairs = points_as_indexed_axi_pairs half_points arg.total_number_of_points in 
     let env2 = add_points env1 axi_pairs in 
     let env3=  add_arcs env2 arg.arcs in 
     add_paths env3 arg.paths;;
@@ -451,6 +459,15 @@ let ocamlname_for_half_point (xyi1,xyi2) =
   and y = ocamlname_for_xyed_integer xyi2 in 
   "("^x^","^y^")" ;;
 
+let ocamlname_for_reunited_variable_description = function   
+  Non_repeat (vdef) -> "( Non_repeat "^(ocamlname_for_anonymous_value_definition vdef)^")"  
+  |Repeat(ax,k) -> "( Repeat "^(ocamlname_for_xyed_integer (ax,k))^")" 
+
+let ocamlname_for_unified_point (xyi,reunited_descr) = 
+  let x = ocamlname_for_xyed_integer xyi 
+  and y = ocamlname_for_reunited_variable_description reunited_descr in 
+  "("^x^","^y^")" ;;  
+
 let ocamlname_for_arc (arc_name,(pt1,pt2,pt3)) = 
   "(\""^arc_name^"\",(\""^pt1^"\",\""^pt2^"\",\""^pt3^"\"))" ;;  
 
@@ -468,15 +485,10 @@ let ocaml_constructor_call constr=
     "   {";
     "      letter_name = \""^(constr.letter_name)^"\";"; 
     "      recipient = (Absolute_path.of_string \"~"^subpath_in_home^"\") ;";
-    "      value_definitions = ["
-  ]@
-  (Image.image (fun vd->(String.make 9 ' ')^(ocamlname_for_value_definition vd)^" ;") constr.value_definitions)
-  @[ 
-    "      ];"; 
     "      total_number_of_points = "^(string_of_int constr.total_number_of_points)^";"; 
-    "      half_points = ["; 
+    "      unified_points = ["; 
   ]@
-  (Image.image (fun pt->(String.make 9 ' ')^(ocamlname_for_half_point pt)^" ;") constr.half_points)
+  (Image.image (fun pt->(String.make 9 ' ')^(ocamlname_for_unified_point pt)^" ;") constr.unified_points)
   @[ 
     "      ];";  
     "      arcs = [";
@@ -522,9 +534,8 @@ let collect = Collect.collect ;;
 let empty_constructor name ap = {
    letter_name = name ;
    recipient = ap ;
-   value_definitions = [];
    total_number_of_points = 0;
-   half_points = [] ;
+   unified_points = [] ;
    arcs = [];
    paths = [] ;
 } ;;
